@@ -6,7 +6,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 
 - [x] 0 Initialise git, first commit
 - [x] 1 Repo layout, compose (db, sim, worker, api, web), .env.example, schema, scaffold
-- [ ] 2 Simulator: synthetic GTFS + faulty GTFS-RT `.pb` server
+- [x] 2 Simulator: synthetic GTFS + faulty GTFS-RT `.pb` server
 - [ ] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
 - [ ] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
 - [ ] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
@@ -39,3 +39,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 ## Notes
 
 - Step 1 (2026-12-19): compose + web scaffold + sim /health. db init scripts needed chmod a+r (see STEP-1.md). Gate PASS.
+- Step 2 (2026-12-19): simulator serves .pb + static zip + truth CSVs. make dump: 45 vehicles (Sat 01:00 IST). Weekday median 80 vehicles, above the ~40–60 estimate (see STEP-2.md). Gate PASS.
