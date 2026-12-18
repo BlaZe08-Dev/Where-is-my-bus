@@ -413,7 +413,23 @@ def serve(port: int) -> None:
 
 def backfill(days: int) -> None:
     """Previous `days` dates through poller.ingest_fetch in-process; sets meta (SIMULATOR.md §5)."""
-    raise NotImplementedError("step 3")
+    from worker import db, poller
+    from worker.timeutil import previous_dates
+
+    seed = settings.SIM_SEED
+    src = SimFeedSource(build_network(seed), seed, truth_dir=Path(settings.DATA_DIR) / "sim_truth")
+    state = poller.PollerState()
+    today = service_date(int(time.time()))
+    dates = previous_dates(today, days)
+    with db.connect() as conn:
+        for d in dates:
+            t0 = time.time()
+            rows = [poller.ingest_fetch(conn, src, state, at) for at in src.poll_times(d)]
+            print(f"backfill {d}: {len(rows)} fetches, {sum(r['n_kept'] - r['n_dup_ping'] for r in rows)} pings "
+                  f"stored ({time.time() - t0:.0f} s)", flush=True)
+        for k, v in dict(data_mode="simulated", sim_seed=seed, first_service_date=dates[0].isoformat(),
+                         holdout_date=dates[-1].isoformat(), city_name=settings.CITY_NAME).items():
+            db.set_meta(conn, k, v)
 
 
 def main(argv: list[str] | None = None) -> None:

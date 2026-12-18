@@ -7,7 +7,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 0 Initialise git, first commit
 - [x] 1 Repo layout, compose (db, sim, worker, api, web), .env.example, schema, scaffold
 - [x] 2 Simulator: synthetic GTFS + faulty GTFS-RT `.pb` server
-- [ ] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
+- [x] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
 - [ ] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
 - [ ] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
 - [ ] 6 FastAPI endpoints per docs/API.md
@@ -17,7 +17,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 ## Acceptance criteria (docs/TESTING.md §1)
 
 - [ ] 1 Poller 24 h unattended, every fetch logged
-- [ ] 2 Duplicate fetches detected, not double-counted
+- [x] 2 Duplicate fetches detected, not double-counted
 - [ ] 3 ≥ 10 routes scored with a visible sample size
 - [ ] 4 EWT unit test vs hand calculation
 - [ ] 5 Ghost logic: 0 continuous, high with outage
@@ -31,7 +31,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 
 | Metric | Value | From step |
 |---|---|---|
-| raw_pings after backfill | | 3 |
+| raw_pings after backfill | 1,396,181 (7 days, 00:00–24:00 window) | 3 |
 | routes scored | | 4 |
 | back-test pooled coverage | | 5 |
 | back-test pooled MAE (s) / baseline MAE (s) | | 5 |
@@ -40,3 +40,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 
 - Step 1 (2026-12-19): compose + web scaffold + sim /health. db init scripts needed chmod a+r (see STEP-1.md). Gate PASS.
 - Step 2 (2026-12-19): simulator serves .pb + static zip + truth CSVs. make dump: 45 vehicles (Sat 01:00 IST). Weekday median 80 vehicles, above the ~40–60 estimate (see STEP-2.md). Gate PASS.
+- Step 3 (2026-12-19): static loader + poller + backfill. 7 days in 63 s, 1.40M raw_pings (00:00–24:00 window, above BUILD_PLAN's ~800k; see STEP-3.md). All 5 drop/dup sums > 0, +2 fetches/min. Gate PASS.
