@@ -1,0 +1,39 @@
+# Progress
+
+Claude Code updates this file at the end of every step. Newest notes at the bottom.
+
+## Steps
+
+- [ ] 0 Initialise git, first commit
+- [ ] 1 Repo layout, compose (db, sim, worker, api, web), .env.example, schema, scaffold
+- [ ] 2 Simulator: synthetic GTFS + faulty GTFS-RT `.pb` server
+- [ ] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
+- [ ] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
+- [ ] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
+- [ ] 6 FastAPI endpoints per docs/API.md
+- [ ] 7 Frontend: scorecards, route detail, stop ETA, feed health, methodology
+- [ ] 8 Live OTD switch + simulated/live labelling
+
+## Acceptance criteria (docs/TESTING.md §1)
+
+- [ ] 1 Poller 24 h unattended, every fetch logged
+- [ ] 2 Duplicate fetches detected, not double-counted
+- [ ] 3 ≥ 10 routes scored with a visible sample size
+- [ ] 4 EWT unit test vs hand calculation
+- [ ] 5 Ghost logic: 0 continuous, high with outage
+- [ ] 6 ETA p10 ≤ p50 ≤ p90
+- [ ] 7 Back-test coverage + MAE on Methodology page
+- [ ] 8 Feed Health ≥ 4 checks with 24 h charts
+- [ ] 9 Phone-sized screen + last-updated times
+- [ ] 10 README one-command start
+
+## Real numbers (fill in from actual runs, never estimate)
+
+| Metric | Value | From step |
+|---|---|---|
+| raw_pings after backfill | | 3 |
+| routes scored | | 4 |
+| back-test pooled coverage | | 5 |
+| back-test pooled MAE (s) / baseline MAE (s) | | 5 |
+
+## Notes

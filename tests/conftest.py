@@ -1,0 +1,41 @@
+"""Shared fixtures (docs/TESTING.md §3). Tests NEVER touch the main database."""
+from __future__ import annotations
+
+import pytest
+
+from worker.config import settings
+
+ALL_TABLES = [
+    "meta", "gtfs_routes", "gtfs_stops", "gtfs_trips", "gtfs_stop_times", "gtfs_shapes", "gtfs_calendar",
+    "route_shapes", "route_stops", "sched_headways", "raw_pings", "feed_fetches", "trip_pings", "stop_passages",
+    "passage_gaps", "headways", "ghost_windows", "route_metrics", "route_summary", "feed_hourly", "segment_obs",
+    "segment_times", "route_pace", "backtest_results", "backtest_summary",
+]
+
+
+@pytest.fixture(scope="session")
+def db():
+    """Connection to bustruth_test with the schema applied. Skips if the test DB is unreachable."""
+    psycopg = pytest.importorskip("psycopg")
+    from worker.db import connect, init_schema
+
+    assert "bustruth_test" in settings.TEST_DATABASE_URL, "tests must use the test database"
+    try:
+        conn = connect(settings.TEST_DATABASE_URL)
+    except psycopg.OperationalError as e:
+        pytest.skip(f"test database unavailable: {e}")
+    init_schema(conn)
+    yield conn
+    conn.close()
+
+
+@pytest.fixture
+def clean_db(db):
+    with db.cursor() as cur:
+        cur.execute(f"TRUNCATE {', '.join(ALL_TABLES)} RESTART IDENTITY")
+    db.commit()
+    return db
+
+
+# TODO(step 3/4): `sim_day` (session, slow): build_network + backfill ONE weekday + processor.run_all
+# TODO(step 5):   `two_days` for back-test tests
