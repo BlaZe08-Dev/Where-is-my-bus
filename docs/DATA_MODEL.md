@@ -49,8 +49,10 @@ brief's columns exactly; extra columns and tables are marked `-- ext` in the SQL
 
 ## Expected volumes (simulated: 5 backfilled days + today)
 
-12 routes, 06:00–22:00, 30 s polling, ~55 active vehicles: `feed_fetches` ≈ 11k,
-`raw_pings` ≈ 600k, `stop_passages` ≈ 110k, `segment_obs` ≈ 100k. A full `process` run
+12 routes, 05:00–24:00, 30 s polling, ~80 active vehicles on weekdays (peak ~117) and ~54 at
+weekends (measured in step 2): `feed_fetches` ≈ 14k, `raw_pings` ≈ 850k, `stop_passages` ≈ 150k,
+`segment_obs` ≈ 140k, about 1.4× the original ~55-vehicle estimate. A 00:00–24:00 service window
+adds about 25% more polls, and more rows again. A full `process` run
 should take under 2 minutes. Index on `(route_id, ping_ts)` and `(trip_id, ping_ts)` as in the brief.
 
 ## Re-running and retention

@@ -112,7 +112,12 @@ numpy arrays `t` (int64), `lat`, `lon` for every 10 s ping, plus the day's fault
 
 ## 7. Performance budget
 
-7 backfill days × ~2,280 polls × ~55 vehicles ≈ 880k entities. Precompute each trip's
+Measured in step 2 (seed 42, 05:00–24:00, 30 s polls): about **80 vehicles per snapshot on weekdays
+(median, peak ~117 at 18–20h) and ~54 on weekends**. That comes from the headways and speeds above,
+which are kept on purpose. 7 backfill days × ~2,280 polls × ~70 vehicles on average ≈ **1.2M entities**,
+about 1.4× the original 880k estimate. A 00:00–24:00 service window (the late-night demo
+setting) adds ~600 polls a day (2,880 instead of 2,280), and the night hours still run about 65–70 weekday vehicles,
+so expect about 1.5M entities. Precompute each trip's
 timeline once per day. Build snapshots with the protobuf bindings and batch-insert via COPY.
 Target: backfill + first `process` run finish in under 4 minutes.
 
