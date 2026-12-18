@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 
 ## Steps
 
-- [ ] 0 Initialise git, first commit
-- [ ] 1 Repo layout, compose (db, sim, worker, api, web), .env.example, schema, scaffold
+- [x] 0 Initialise git, first commit
+- [x] 1 Repo layout, compose (db, sim, worker, api, web), .env.example, schema, scaffold
 - [ ] 2 Simulator: synthetic GTFS + faulty GTFS-RT `.pb` server
 - [ ] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
 - [ ] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
@@ -37,3 +37,5 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 | back-test pooled MAE (s) / baseline MAE (s) | | 5 |
 
 ## Notes
+
+- Step 1 (2026-12-19): compose + web scaffold + sim /health. db init scripts needed chmod a+r (see STEP-1.md). Gate PASS.

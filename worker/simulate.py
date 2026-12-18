@@ -103,8 +103,27 @@ class SimFeedSource:
 
 
 def serve(port: int) -> None:
-    """HTTP: /api/realtime/VehiclePositions.pb, /gtfs/static.zip, /health (SIMULATOR.md §5)."""
-    raise NotImplementedError("step 2")
+    """HTTP: /api/realtime/VehiclePositions.pb, /gtfs/static.zip, /health (SIMULATOR.md §5).
+
+    Step 1: /health only, so the `sim` service stays up. Step 2 adds the feed and static zip.
+    """
+    import json
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if self.path.split("?")[0] == "/health":
+                body, status = json.dumps({"ok": True}).encode(), 200
+            else:
+                body, status = b'{"error": "not found"}', 404
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    print(f"sim listening on :{port}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 
 def backfill(days: int) -> None:
