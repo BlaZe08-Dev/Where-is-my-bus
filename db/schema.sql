@@ -122,7 +122,8 @@ CREATE INDEX IF NOT EXISTS ix_passages_route_stop_ts ON stop_passages (route_id,
 
 CREATE TABLE IF NOT EXISTS passage_gaps (      -- ext: stops skipped (bracketing pings > PASSAGE_MAX_GAP_S apart)
   trip_id TEXT, route_id TEXT, stop_id TEXT, stop_sequence INT, gap_s INT,
-  PRIMARY KEY (trip_id, stop_sequence)
+  service_date DATE,                           -- GTFS trip_ids repeat daily; the date keeps each day's gap
+  PRIMARY KEY (trip_id, service_date, stop_sequence)
 );
 
 CREATE TABLE IF NOT EXISTS headways (          -- ext: observed gap to the previous bus at a stop, same service day

@@ -16,6 +16,8 @@ brief's columns exactly; extra columns and tables are marked `-- ext` in the SQL
 - **The trip key** (METHODOLOGY §2.3) is stored in columns named `trip_id` in `stop_passages`,
   `passage_gaps`, `segment_obs` and `backtest_results` (to keep the brief's column name), and
   as `trip_key` in `trip_pings`. A fallback key looks like `R03:DL1PC1234:2`.
+- **A trip instance** is `(trip key, service_date)`: GTFS trip_ids repeat every day, so the processor
+  splits a key on ping gaps > 20 min and gives each instance the IST date of its first ping.
 - **Geometry:** `geom` columns are `GEOGRAPHY(…, 4326)`, filled on insert
   (`ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography`). The heavy maths (snapping,
   interpolation) runs in Python with shapely + numpy (DECISIONS D3); PostGIS is used for
@@ -35,7 +37,7 @@ brief's columns exactly; extra columns and tables are marked `-- ext` in the SQL
 | ingest | `raw_pings` | poller | vehicle × ping_ts (unique) | cleaned pings |
 | process | `trip_pings` | processor | trip_key × ping_ts | pings snapped to the shape, monotone `dist_m` |
 | process | `stop_passages` | processor | trip × vehicle × stop × time | interpolated passage time |
-| process | `passage_gaps` | processor | trip × stop_sequence | stops skipped because the ping gap was > 120 s |
+| process | `passage_gaps` | processor | trip × service_date × stop_sequence | stops skipped because the ping gap was > 120 s |
 | process | `headways` | processor | route × stop × passed_at | observed gap to the previous bus, same service day |
 | metrics | `ghost_windows` | processor (metrics) | route × 15-min window | scheduled-active vs observed vehicles |
 | metrics | `route_metrics` | processor (metrics) | route × hour_start | EWT, ghost rate, ping gap p90, reliability index |

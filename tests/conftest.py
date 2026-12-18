@@ -1,6 +1,8 @@
 """Shared fixtures (docs/TESTING.md §3). Tests NEVER touch the main database."""
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
 from worker.config import settings
@@ -37,5 +39,24 @@ def clean_db(db):
     return db
 
 
-# TODO(step 3/4): `sim_day` (session, slow): build_network + backfill ONE weekday + processor.run_all
+SIM_DAY = date(2026, 12, 16)  # a Wednesday
+
+
+@pytest.fixture(scope="session")
+def sim_day(db, tmp_path_factory):
+    """build_network + backfill ONE weekday + processor.run_all. Returns (conn, truth DataFrame).
+    Any later test using clean_db wipes it, so keep sim_day tests together."""
+    from worker import poller, processor, simulate, static_loader
+
+    with db.cursor() as cur:
+        cur.execute(f"TRUNCATE {', '.join(ALL_TABLES)} RESTART IDENTITY")
+    db.commit()
+    net = simulate.build_network(settings.SIM_SEED)
+    static_loader.load_gtfs(db, simulate.write_gtfs(net, tmp_path_factory.mktemp("gtfs")))
+    src = simulate.SimFeedSource(net, settings.SIM_SEED)
+    state = poller.PollerState()
+    for at in src.poll_times(SIM_DAY):
+        poller.ingest_fetch(db, src, state, at)
+    processor.run_all(db)
+    return db, src.plan(SIM_DAY).truth
 # TODO(step 5):   `two_days` for back-test tests

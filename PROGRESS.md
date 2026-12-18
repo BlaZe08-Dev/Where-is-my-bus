@@ -8,7 +8,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 1 Repo layout, compose (db, sim, worker, api, web), .env.example, schema, scaffold
 - [x] 2 Simulator: synthetic GTFS + faulty GTFS-RT `.pb` server
 - [x] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
-- [ ] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
+- [x] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
 - [ ] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
 - [ ] 6 FastAPI endpoints per docs/API.md
 - [ ] 7 Frontend: scorecards, route detail, stop ETA, feed health, methodology
@@ -18,9 +18,9 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 
 - [ ] 1 Poller 24 h unattended, every fetch logged
 - [x] 2 Duplicate fetches detected, not double-counted
-- [ ] 3 ≥ 10 routes scored with a visible sample size
-- [ ] 4 EWT unit test vs hand calculation
-- [ ] 5 Ghost logic: 0 continuous, high with outage
+- [x] 3 ≥ 10 routes scored with a visible sample size
+- [x] 4 EWT unit test vs hand calculation
+- [x] 5 Ghost logic: 0 continuous, high with outage
 - [ ] 6 ETA p10 ≤ p50 ≤ p90
 - [ ] 7 Back-test coverage + MAE on Methodology page
 - [ ] 8 Feed Health ≥ 4 checks with 24 h charts
@@ -32,7 +32,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 | Metric | Value | From step |
 |---|---|---|
 | raw_pings after backfill | 1,396,181 (7 days, 00:00–24:00 window) | 3 |
-| routes scored | | 4 |
+| routes scored | 12 (good avg 94.2, poor avg 83.2; process 34.7 s) | 4 |
 | back-test pooled coverage | | 5 |
 | back-test pooled MAE (s) / baseline MAE (s) | | 5 |
 
@@ -41,3 +41,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - Step 1 (2026-12-19): compose + web scaffold + sim /health. db init scripts needed chmod a+r (see STEP-1.md). Gate PASS.
 - Step 2 (2026-12-19): simulator serves .pb + static zip + truth CSVs. make dump: 45 vehicles (Sat 01:00 IST). Weekday median 80 vehicles, above the ~40–60 estimate (see STEP-2.md). Gate PASS.
 - Step 3 (2026-12-19): static loader + poller + backfill. 7 days in 63 s, 1.40M raw_pings (00:00–24:00 window, above BUILD_PLAN's ~800k; see STEP-3.md). All 5 drop/dup sums > 0, +2 fetches/min. Gate PASS.
+- Step 4 (2026-12-19): processor + metrics + segment data. 12 routes scored, good > poor, process 35 s. Trip instance = (trip key, service_date); passage_gaps PK gains service_date (needs make reset). Ghost rates near 0 by spec (see STEP-4.md). Gate PASS.

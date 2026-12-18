@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 import psycopg
 
-from worker import poller, simulate, static_loader
+from worker import poller, processor, simulate, static_loader
 from worker.config import settings
 from worker.db import connect, init_schema
 from worker.feed_source import HttpFeedSource
@@ -64,6 +64,19 @@ def setup(conn: psycopg.Connection) -> HttpFeedSource:
     return HttpFeedSource(f"{settings.SIM_URL}/api/realtime/VehiclePositions.pb?key=sim", "sim")
 
 
+def run_process(conn: psycopg.Connection) -> psycopg.Connection:
+    """processor.run_all, logged; a failure is logged and the loop carries on. Returns a usable connection."""
+    try:
+        log.info("process done: %s", processor.run_all(conn))
+    except Exception:
+        log.exception("process failed")
+        try:
+            conn.rollback()
+        except psycopg.Error:
+            conn = wait_for_db()
+    return conn
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per poll is enough
@@ -73,8 +86,13 @@ def main() -> None:
     source = setup(conn)
     state = poller.PollerState()
     next_prune = time.monotonic() + 3600
+    next_process = time.monotonic()  # process once at start-up, then every PROCESS_INTERVAL_S
     while True:
         started = time.monotonic()
+        if started >= next_process:
+            next_process = started + settings.PROCESS_INTERVAL_S
+            conn = run_process(conn)
+            started = time.monotonic()
         try:
             row = poller.ingest_fetch(conn, source, state)
             log.info("fetch http=%s entities=%s kept=%s dup=%s", row["http_status"], row["n_entities"],
