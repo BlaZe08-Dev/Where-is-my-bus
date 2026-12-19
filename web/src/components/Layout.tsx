@@ -6,9 +6,11 @@ import DataModeBanner from "./DataModeBanner";
 
 const LINKS = [
   ["/", "Routes"],
-  ["/stops", "Stop ETA"],
+  ["/stops", "Map & ETA"],
+  ["/assistant", "Assistant"],
   ["/health", "Feed health"],
   ["/methodology", "Methodology"],
+  ["/welcome", "Welcome"],
 ] as const;
 
 export default function Layout() {
@@ -21,7 +23,7 @@ export default function Layout() {
   return (
     <>
       <header className="topbar">
-        <NavLink to="/" className="logo">BusTruth</NavLink>
+        <NavLink to="/" className="logo"><span className="logo-dot" />BusTruth</NavLink>
         <nav>
           {LINKS.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>
