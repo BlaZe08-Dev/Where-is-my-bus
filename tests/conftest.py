@@ -59,4 +59,28 @@ def sim_day(db, tmp_path_factory):
         poller.ingest_fetch(db, src, state, at)
     processor.run_all(db)
     return db, src.plan(SIM_DAY).truth
-# TODO(step 5):   `two_days` for back-test tests
+
+
+@pytest.fixture(scope="session")
+def two_days(db, tmp_path_factory):
+    """Two weekdays (SIM_DAY and the day after) + processor.run_all; meta.holdout_date = day 2. Returns conn.
+    Wipes the DB like sim_day, so only test_backtest.py uses it."""
+    from datetime import timedelta
+
+    from worker import poller, processor, simulate, static_loader
+    from worker.db import set_meta
+
+    with db.cursor() as cur:
+        cur.execute(f"TRUNCATE {', '.join(ALL_TABLES)} RESTART IDENTITY")
+    db.commit()
+    net = simulate.build_network(settings.SIM_SEED)
+    static_loader.load_gtfs(db, simulate.write_gtfs(net, tmp_path_factory.mktemp("gtfs2")))
+    src = simulate.SimFeedSource(net, settings.SIM_SEED)
+    state = poller.PollerState()
+    days = [SIM_DAY, SIM_DAY + timedelta(days=1)]
+    for d in days:
+        for at in src.poll_times(d):
+            poller.ingest_fetch(db, src, state, at)
+    processor.run_all(db)
+    set_meta(db, "holdout_date", days[1].isoformat())
+    return db

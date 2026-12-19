@@ -6,9 +6,12 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
+import numpy as np
 import psycopg
 
-from worker.db import truncate
+from worker.config import settings
+from worker.db import read_df, truncate
+from worker.timeutil import day_type, hour_of_day, service_date
 
 Confidence = Literal["high", "medium", "low"]
 
@@ -90,11 +93,77 @@ def build_segment_times(conn: psycopg.Connection) -> int:
 class EtaModel:
     """Pools of travel-time samples as numpy arrays, keyed (route_id, from_seq, hour, day_type)."""
 
+    def __init__(self, stops: dict[str, tuple[np.ndarray, np.ndarray]], seg_pools: dict[tuple, np.ndarray],
+                 pace_pools: dict[tuple, np.ndarray], seed: int | None = None):
+        self.stops = stops            # route_id -> (stop_sequence ascending, dist_m)
+        self.seg_pools = seg_pools    # (route_id, from_seq, hour, day_type) -> travel_s samples
+        self.pace_pools = pace_pools  # (route_id, hour | -1, day_type) -> s/m samples
+        self.rng = np.random.default_rng(settings.SIM_SEED if seed is None else seed)
+
     @classmethod
     def load(cls, conn: psycopg.Connection, exclude_date: date | None = None, seed: int | None = None) -> EtaModel:
-        raise NotImplementedError("step 5")
+        rs = read_df(conn, "SELECT route_id, stop_sequence, dist_m FROM route_stops ORDER BY route_id, stop_sequence")
+        stops = {r: (g["stop_sequence"].to_numpy(np.int64), g["dist_m"].to_numpy(float))
+                 for r, g in rs.groupby("route_id")}
+        obs = read_df(conn, """
+            SELECT o.route_id, o.from_seq, o.hour_of_day, o.day_type, o.travel_s,
+                   o.travel_s / NULLIF(b.dist_m - a.dist_m, 0) AS pace
+            FROM segment_obs o
+            JOIN route_stops a ON a.route_id = o.route_id AND a.stop_sequence = o.from_seq
+            JOIN route_stops b ON b.route_id = o.route_id AND b.stop_sequence = o.from_seq + 1
+            WHERE %(d)s::date IS NULL OR o.service_date <> %(d)s::date""", {"d": exclude_date})
+        obs["travel_s"] = obs["travel_s"].astype(float)
+        obs["pace"] = obs["pace"].astype(float)
+        seg = {k: g.to_numpy() for k, g in obs.groupby(["route_id", "from_seq", "hour_of_day", "day_type"])["travel_s"]}
+        pace = obs.dropna(subset=["pace"])
+        pools = {k: g.to_numpy() for k, g in pace.groupby(["route_id", "hour_of_day", "day_type"])["pace"]}
+        pools |= {(r, -1, dt): g.to_numpy() for (r, dt), g in pace.groupby(["route_id", "day_type"])["pace"]}
+        return cls(stops, seg, pools, seed)
+
+    def _draw(self, route_id: str, from_seq: int, length_m: float, hour: int, dt: str,
+              n: int) -> tuple[np.ndarray | None, int]:
+        """METHODOLOGY §5 step 3: (n draws of one segment's travel time, fallback level)."""
+        pool = self.seg_pools.get((route_id, from_seq, hour, dt))
+        if pool is not None and len(pool) >= settings.MIN_SEGMENT_N:
+            return self.rng.choice(pool, n), 0
+        pool = self.pace_pools.get((route_id, hour, dt))
+        if pool is not None and len(pool) >= settings.MIN_SEGMENT_N:
+            return self.rng.choice(pool, n) * length_m, 1
+        pool = self.pace_pools.get((route_id, -1, dt))
+        if pool is not None and len(pool):
+            return self.rng.choice(pool, n) * length_m, 2
+        return None, 2
 
     def predict(self, route_id: str, ping_ts: int, dist_m: float, stop_sequence: int, now: int,
                 route_index: float | None) -> EtaResult | None:
-        """METHODOLOGY §5 steps 1-7. None if the bus has already passed the stop. Guarantees p10 <= p50 <= p90."""
-        raise NotImplementedError("step 5")
+        """METHODOLOGY §5 steps 1-7. None if the bus has already passed the stop. Guarantees p10 <= p50 <= p90.
+        Also None when the route or stop is unknown, or the route has no samples at all for this day type."""
+        if route_id not in self.stops:
+            return None
+        seq, d = self.stops[route_id]
+        k = int(np.searchsorted(seq, stop_sequence))
+        if k == len(seq) or seq[k] != stop_sequence or dist_m >= d[k]:
+            return None
+        j = max(int(np.searchsorted(d, dist_m, "right")) - 1, 0)  # bus before the first stop: whole first segment
+        seg_len = d[j + 1] - d[j]
+        f = min((d[j + 1] - dist_m) / seg_len, 1.0) if seg_len > 0 else 1.0
+        hour, dt = hour_of_day(ping_ts), day_type(service_date(ping_ts))
+        n = settings.ETA_RESAMPLES
+        total, level = np.zeros(n), 0
+        for i in range(j, k):
+            draws, lvl = self._draw(route_id, int(seq[i]), float(d[i + 1] - d[i]), hour, dt, n)
+            if draws is None:
+                return None
+            total += draws * (f if i == j else 1.0)
+            level = max(level, lvl)
+        eta = np.clip(ping_ts + total - now, 0, None)
+        p10, p50, p90 = (float(x) for x in np.percentile(eta, [10, 50, 90]))
+        age = int(now - ping_ts)
+        if age > 180 or level == 2 or (route_index is not None and route_index < 50):
+            conf: Confidence = "low"
+            p10, p90 = max(p10 - 0.25 * (p50 - p10), 0.0), p90 + 0.25 * (p90 - p50)
+        elif age <= 60 and level == 0 and route_index is not None and route_index >= 75:
+            conf = "high"
+        else:
+            conf = "medium"
+        return EtaResult(p10, p50, p90, conf, level, age)

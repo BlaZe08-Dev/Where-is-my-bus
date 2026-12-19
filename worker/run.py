@@ -13,10 +13,11 @@ from pathlib import Path
 import httpx
 import psycopg
 
-from worker import poller, processor, simulate, static_loader
+from worker import backtest, poller, processor, simulate, static_loader
 from worker.config import settings
 from worker.db import connect, init_schema
 from worker.feed_source import HttpFeedSource
+from worker.timeutil import service_date, ts_at
 
 log = logging.getLogger("worker")
 
@@ -64,17 +65,23 @@ def setup(conn: psycopg.Connection) -> HttpFeedSource:
     return HttpFeedSource(f"{settings.SIM_URL}/api/realtime/VehiclePositions.pb?key=sim", "sim")
 
 
-def run_process(conn: psycopg.Connection) -> psycopg.Connection:
-    """processor.run_all, logged; a failure is logged and the loop carries on. Returns a usable connection."""
+def run_stage(conn: psycopg.Connection, name: str, fn) -> psycopg.Connection:
+    """fn(conn), logged; a failure is logged and the loop carries on. Returns a usable connection."""
     try:
-        log.info("process done: %s", processor.run_all(conn))
+        log.info("%s done: %s", name, fn(conn))
     except Exception:
-        log.exception("process failed")
+        log.exception("%s failed", name)
         try:
             conn.rollback()
         except psycopg.Error:
             conn = wait_for_db()
     return conn
+
+
+def next_backtest_ts(now: float) -> int:
+    """The next 03:00 IST after `now` (unix seconds)."""
+    t = ts_at(service_date(int(now)), 3 * 3600)
+    return t if t > now else t + 86400
 
 
 def main() -> None:
@@ -86,12 +93,19 @@ def main() -> None:
     source = setup(conn)
     state = poller.PollerState()
     next_prune = time.monotonic() + 3600
-    next_process = time.monotonic()  # process once at start-up, then every PROCESS_INTERVAL_S
+    conn = run_stage(conn, "process", processor.run_all)  # start-up: process, then back-test
+    conn = run_stage(conn, "backtest", backtest.run_backtest)
+    next_process = time.monotonic() + settings.PROCESS_INTERVAL_S
+    next_backtest = next_backtest_ts(time.time())
     while True:
         started = time.monotonic()
         if started >= next_process:
             next_process = started + settings.PROCESS_INTERVAL_S
-            conn = run_process(conn)
+            conn = run_stage(conn, "process", processor.run_all)
+            started = time.monotonic()
+        if time.time() >= next_backtest:
+            next_backtest = next_backtest_ts(time.time())
+            conn = run_stage(conn, "backtest", backtest.run_backtest)
             started = time.monotonic()
         try:
             row = poller.ingest_fetch(conn, source, state)

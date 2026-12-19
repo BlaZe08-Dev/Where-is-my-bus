@@ -9,7 +9,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 2 Simulator: synthetic GTFS + faulty GTFS-RT `.pb` server
 - [x] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
 - [x] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
-- [ ] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
+- [x] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
 - [ ] 6 FastAPI endpoints per docs/API.md
 - [ ] 7 Frontend: scorecards, route detail, stop ETA, feed health, methodology
 - [ ] 8 Live OTD switch + simulated/live labelling
@@ -21,7 +21,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 3 ≥ 10 routes scored with a visible sample size
 - [x] 4 EWT unit test vs hand calculation
 - [x] 5 Ghost logic: 0 continuous, high with outage
-- [ ] 6 ETA p10 ≤ p50 ≤ p90
+- [x] 6 ETA p10 ≤ p50 ≤ p90
 - [ ] 7 Back-test coverage + MAE on Methodology page
 - [ ] 8 Feed Health ≥ 4 checks with 24 h charts
 - [ ] 9 Phone-sized screen + last-updated times
@@ -33,8 +33,8 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 |---|---|---|
 | raw_pings after backfill | 1,396,181 (7 days, 00:00–24:00 window) | 3 |
 | routes scored | 12 (good avg 94.2, poor avg 83.2; process 34.7 s) | 4 |
-| back-test pooled coverage | | 5 |
-| back-test pooled MAE (s) / baseline MAE (s) | | 5 |
+| back-test pooled coverage | 0.682 (n 9,651, hold-out 2026-12-18) | 5 |
+| back-test pooled MAE (s) / baseline MAE (s) | 55.4 / 113.7 | 5 |
 
 ## Notes
 
@@ -44,3 +44,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - Step 4 (2026-12-19): processor + metrics + segment data. 12 routes scored, good > poor, process 35 s. Trip instance = (trip key, service_date); passage_gaps PK gains service_date (needs make reset). Ghost rates near 0 by spec (see STEP-4.md). Gate PASS.
 - Sim tuning (2026-12-19): route blackouts (poor 1–2/day of 30–75 min, fair 50% chance of one of 20–40 min), poor bunching 25% at +0.7×hw, σ 300 s, ping-gap chance 35%. Index avg good 94.1 / fair 87.5 / poor 78.8: target (≥85 / 65–85 / <65) NOT met for fair and poor; formula unchanged. Gate PASS.
 - Sim tuning 2 (2026-12-19): poor 3–5 blackouts/day of 45–90 min + 40% bunching at +0.8×hw; fair 1 blackout/day of 20–40 min + 15% bunching at +0.6×hw. Index avg good 94.1 / fair 85.7 / poor 65.0 (target ~met). METHODOLOGY §3 gets the ping-gap-p90 polling note. Gate PASS. No further tuning rounds.
+- Step 5 (2026-12-19): EtaModel (resampling, fallback 0/1/2, confidence) + hold-out back-test. Pooled n 9,651, coverage 0.682 (< 0.70: ranges too narrow, as METHODOLOGY §5 predicts), MAE 55 s vs baseline 114 s. Back-test runs at start-up + 03:00 IST. Gate PASS.
