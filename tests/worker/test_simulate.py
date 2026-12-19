@@ -61,6 +61,13 @@ def test_network_shape(net):
     assert set(net.profiles.values()) == {"good", "fair", "poor"}
 
 
+def test_route_names_unique_with_distinct_endpoints(net):
+    ends = net.routes.route_long_name.str.split(" to ", expand=True)
+    assert (ends[0] != ends[1]).all()
+    assert net.routes.route_long_name.is_unique
+    assert list(net.routes.route_id) == [f"R{i:02d}" for i in range(1, 13)]
+
+
 def test_static_zip_parses_and_is_monotone(net, tmp_path):
     zip_path = simulate.write_gtfs(net, tmp_path)
     with zipfile.ZipFile(zip_path) as zf:

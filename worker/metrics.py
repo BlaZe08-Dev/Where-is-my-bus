@@ -9,7 +9,7 @@ import psycopg
 
 from worker.config import settings
 from worker.db import copy_rows, read_df, truncate
-from worker.timeutil import IST_OFFSET_S, day_type, hour_of_day_np, service_date_np
+from worker.timeutil import IST_OFFSET_S, day_type, hour_of_day_np, service_date, service_date_np
 
 
 def avg_wait(headways_s) -> float:
@@ -210,10 +210,12 @@ def build_route_summary(conn: psycopg.Connection) -> int:
     gh = _ghost_by_hour(conn)
     other = read_df(conn, """
         SELECT r.route_id,
-               (SELECT count(DISTINCT service_date) FROM stop_passages p WHERE p.route_id = r.route_id) AS n_days,
+               (SELECT count(DISTINCT service_date) FROM stop_passages p
+                WHERE p.route_id = r.route_id AND p.service_date < %(today)s) AS n_days,
                (SELECT count(*) FROM stop_passages p WHERE p.route_id = r.route_id) AS n_sp,
                (SELECT count(*) FROM passage_gaps g WHERE g.route_id = r.route_id) AS n_gaps
-        FROM (SELECT DISTINCT route_id FROM route_metrics) r""").set_index("route_id")
+        FROM (SELECT DISTINCT route_id FROM route_metrics) r""",
+                    dict(today=service_date(int(time.time())))).set_index("route_id")  # complete days only
     gap90 = read_df(conn, "SELECT route_id, percentile_cont(0.9) WITHIN GROUP (ORDER BY gap) AS ping_gap_p90_s "
                           "FROM (" + _PING_GAPS + ") x GROUP BY route_id",
                     dict(max_gap=settings.PING_GAP_IGNORE_OVER_S)).set_index("route_id")

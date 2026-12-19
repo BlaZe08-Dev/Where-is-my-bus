@@ -136,6 +136,9 @@ def build_network(seed: int) -> Network:
     start_s, end_s = _service_window()
     v_sched = SCHEDULE_SPEED_KMH / 3.6
     names = rng.choice(np.arange(100, 1000), settings.SIM_ROUTES, replace=False)
+    # own stream so the main draws (and the stored history) stay unchanged; without replacement ->
+    # each route's two endpoints differ and every long name is unique
+    ends = np.random.default_rng([seed, 1]).choice(LOCALITIES, (settings.SIM_ROUTES, 2), replace=False)
     routes, stops, trips, stop_times, shapes = [], [], [], [], []
     profiles, headways, speeds = {}, {}, {}
     for r in range(settings.SIM_ROUTES):
@@ -149,6 +152,7 @@ def build_network(seed: int) -> Network:
         lat, lon = geo.to_latlon(xy[:, 0], xy[:, 1])
         slat, slon = geo.to_latlon(shape_xy[:, 0], shape_xy[:, 1])
         loc = rng.choice(LOCALITIES, n)
+        loc[0], loc[-1] = ends[r]
         kind = rng.choice(STOP_TYPES, n)
         stop_ids = [f"S{r + 1:02d}{i + 1:02d}" for i in range(n)]
         stops += [dict(stop_id=s, stop_name=f"{a} {b}", stop_lat=round(float(la), 6), stop_lon=round(float(lo), 6))
