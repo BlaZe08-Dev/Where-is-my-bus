@@ -97,6 +97,12 @@ route and stop each day. Cities and feed operators get a public Feed Health page
 
 ## How it works
 
+![Architecture](docs/architecture.png)
+
+The worker reads the bus feed (simulated by default, or Delhi OTD), cleans it and writes reliability metrics and
+arrival ranges to PostgreSQL + PostGIS. FastAPI serves them to the React app, and its `/api/me/*` routes save,
+recall and forget each rider's commute in that rider's own Geniffy space.
+
 `sim` (or Delhi OTD) → `worker` (poll, dedupe, clean → snap to shape → stop passages →
 metrics → segment times → back-test) → PostgreSQL + PostGIS → FastAPI → React + MapLibre + Recharts.
 The FastAPI `/api/me/*` routes talk to Geniffy for each rider's commute memory.
