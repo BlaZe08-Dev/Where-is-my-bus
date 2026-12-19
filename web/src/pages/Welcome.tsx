@@ -56,7 +56,7 @@ export default function Welcome() {
           maxLength={300}
           value={commute}
           onChange={(e) => setCommute(e.target.value)}
-          placeholder="e.g. 534 from Anand Vihar around 8:10 on weekdays"
+          placeholder="e.g. 867 from Saket Police Station around 8:10 on weekdays"
         />
         <p className="muted small" style={{ margin: "0.25rem 0 0" }}>
           Saved anonymously to your browser rider ID—no account needed.

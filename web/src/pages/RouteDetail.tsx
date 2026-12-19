@@ -33,10 +33,10 @@ export default function RouteDetail() {
       <div className="rel-progress">
         <div className="rel-progress-head">
           <span>RELIABILITY INDEX</span>
-          <strong>{r.reliability_index.toFixed(1)} / 100</strong>
+          <strong>{r.reliability_index == null ? "—" : r.reliability_index.toFixed(1)} / 100</strong>
         </div>
         <div className="rel-track">
-          <div className="rel-fill" style={{ width: `${Math.min(100, Math.max(0, r.reliability_index))}%` }} />
+          <div className="rel-fill" style={{ width: `${Math.min(100, Math.max(0, r.reliability_index ?? 0))}%` }} />
         </div>
       </div>
 
@@ -57,7 +57,7 @@ export default function RouteDetail() {
           <div className="bento-sub">under half headway</div>
         </div>
         <div className="bento-tile">
-          <div className="bento-val">{Math.round(r.ping_gap_p90_s)} s</div>
+          <div className="bento-val">{r.ping_gap_p90_s == null ? "—" : `${Math.round(r.ping_gap_p90_s)} s`}</div>
           <div className="bento-lbl">Ping gap (p90)</div>
           <div className="bento-sub">feed silence 90th pct</div>
         </div>

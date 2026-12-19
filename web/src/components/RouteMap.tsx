@@ -46,7 +46,7 @@ export default function RouteMap({ detail }: { detail: RouteDetail }) {
         paint: { "circle-radius": 5, "circle-color": "#141814", "circle-stroke-color": "#ddf6a6", "circle-stroke-width": 2 } });
       m.addSource("vehicles", { type: "geojson", data: vehiclesFC(detail) });
       m.addLayer({ id: "vehicles", type: "circle", source: "vehicles",
-        paint: { "circle-radius": 8, "circle-color": "#ddf6a6", "circle-stroke-color": "#141814", "circle-stroke-width": 2.5 } });
+        paint: { "circle-radius": 8, "circle-color": "#e5484d", "circle-stroke-color": "#141814", "circle-stroke-width": 2.5 } });
       const b = new maplibregl.LngLatBounds();
       detail.shape.coordinates.forEach((c) => b.extend(c));
       if (!b.isEmpty()) m.fitBounds(b, { padding: 30, duration: 0 });
