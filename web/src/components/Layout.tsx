@@ -11,6 +11,7 @@ const LINKS = [
   ["/health", "Feed health"],
   ["/methodology", "Methodology"],
   ["/welcome", "Welcome"],
+  ["/login", "Sign in"],
 ] as const;
 
 export default function Layout() {
