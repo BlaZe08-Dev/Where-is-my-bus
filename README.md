@@ -61,17 +61,39 @@ prints why and refuses to start. It never falls back to simulated data. To go ba
 `DATA_MODE=simulated` and run `make reset && make up`.
 Read the OTD terms and conditions before publishing anything. BusTruth never republishes the raw feed.
 
-## Geniffy in BusTruth
+## How BusTruth uses Geniffy
 
-"My commute" (top of the Stop arrivals page) saves one sentence about your commute, such as "867 from Civil Lines
-around 8:10 on weekdays", in [Geniffy](https://github.com/Geniffy/geniffy-python). BusTruth then shows that route's
-reliability score and the next buses as ranges.
+Geniffy is BusTruth's memory layer. It is how BusTruth remembers each rider's commute and answers for them:
+a rider describes their commute once, such as "867 from Civil Lines around 8:10 on weekdays", and from then on
+BusTruth opens on their route's reliability score and the next buses at their stop, as ranges. Close the app,
+come back later, and it still knows your commute.
 
-- **What is stored:** only the text you type (300 characters max), under a random anonymous id
-  (`bustruth-rider-<uuid>`) that your browser makes and keeps in localStorage. No name, email or location.
-- **Forget:** the "Forget me" button deletes everything Geniffy holds for that id and clears the id from the browser.
-- **Key:** put `GENIFFY_API_KEY=<your key>` in `.env`, then `docker compose up -d --build api`. Without a key the
-  card shows a grey "off" note and the rest of BusTruth works as before.
+| Step | What happens | Code |
+|---|---|---|
+| One space per rider | Each rider gets their own Geniffy space, `bustruth-rider-<uuid>`, from a random id the browser keeps in localStorage. Riders never share a space. | [`api/geniffy_client.py`](api/geniffy_client.py) (`space_id`) |
+| Save | What the rider types (300 characters max) is saved with `memories.add`. | [`api/me.py`](api/me.py) (`save_commute`) |
+| Recall before showing | Before the commute card is drawn, BusTruth runs `search` and `context` on the rider's space, matches the memory to a route and stop, and shows that route's score and next arrivals. | [`api/me.py`](api/me.py) (`get_commute`) |
+| Ask | The Assistant page asks Geniffy questions about the saved commute with `ask`. | [`api/me.py`](api/me.py) (`ask`), [`web/src/pages/Assistant.tsx`](web/src/pages/Assistant.tsx) |
+| Forget me | The "Forget me" button deletes the rider's whole space with `forget_space` and clears the id from the browser. | [`api/me.py`](api/me.py) (`forget`), [`web/src/api.ts`](web/src/api.ts) (`forgetMe`) |
+
+The web side lives in [`web/src/components/MyCommute.tsx`](web/src/components/MyCommute.tsx) and
+[`web/src/pages/Assistant.tsx`](web/src/pages/Assistant.tsx); the calls go through [`web/src/api.ts`](web/src/api.ts).
+
+- **What is stored:** only the text the rider types, under the anonymous id. No name, email or location.
+- **Key:** put `GENIFFY_API_KEY=<your key>` in `.env` (see [`.env.example`](.env.example)), then
+  `docker compose up -d --build api`. The key stays on the server and is never committed.
+
+## Built with Geniffy
+
+BusTruth was built with Claude Code connected to Geniffy over MCP.
+
+<!-- Screenshot of Claude Code connected to Geniffy over MCP goes here: save it as docs/geniffy-mcp.png -->
+![Claude Code connected to Geniffy over MCP](docs/geniffy-mcp.png)
+
+## Pre-existing work
+
+None. The first commit in this repository is dated 18 Dec 2026, during the online build round (12 to 19 Dec 2026),
+and all code here was written after it.
 
 ## Deploy to Render
 
@@ -81,7 +103,7 @@ One free web service plus one free Render Postgres, defined in `render.yaml`. Th
 
 1. Push this repo to GitHub.
 2. Render dashboard → **New +** → **Blueprint** → connect the repo → **Apply**.
-3. When prompted, paste a value for `GENIFFY_API_KEY` (or leave it empty to switch "My commute" off).
+3. When prompted, paste your `GENIFFY_API_KEY`. My commute needs it.
 4. Wait for the first deploy (about 5 min build, then about 2 min of backfill and processing). Open the `bustruth` service URL.
 
 > **The free instance sleeps after 15 min idle.** The first load after a sleep takes about 1 minute,
