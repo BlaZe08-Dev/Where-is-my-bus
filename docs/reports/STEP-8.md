@@ -93,4 +93,4 @@ DATA_MODE=live OTD_KEY=,   empty DB → DATA_MODE=live needs OTD_KEY in .env; re
 | 7 | ✔ | back-test on Methodology (step 7) |
 | 8 | ✔ | Feed Health ≥ 4 checks (steps 6/7) |
 | 9 | ✔ | 375 px check (step 7) |
-| 10 | **partial** | README one-command start; `make up` works here; fresh-clone run not done |
+| 10 | ✔ | fresh clone with `-p btfresh` (run by the user): 7-day backfill 69 s, back-test coverage 0.737, MAE 55.3 s vs 113.3 s |

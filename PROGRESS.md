@@ -25,7 +25,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 7 Back-test coverage + MAE on Methodology page
 - [x] 8 Feed Health ≥ 4 checks with 24 h charts
 - [x] 9 Phone-sized screen + last-updated times
-- [ ] 10 README one-command start
+- [x] 10 README one-command start
 
 ## Real numbers (fill in from actual runs, never estimate)
 
@@ -52,3 +52,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - Step 6b (2026-12-19): "arriving now" when p90_min ≤ 1; bus within 30 m of a stop counts as past (PASSED_STOP_M). METHODOLOGY §5 + API.md updated; BUILD_PLAN step 8 gets the trip_id→route_id fallback. Back-test unchanged. Gate PASS.
 - Step 7 (2026-12-19): 5 pages on the real API, checked at 375/1280 px in headless Chromium. MapLibre v6 worker fixed via setWorkerUrl; no-WebGL fallback. CARTO tiles now return "API KEY REQUIRED" placeholders: needs a decision (see STEP-7.md). No mocks (API exists). Gate PASS.
 - Step 8 (2026-12-19): live branch (refuses without OTD_KEY or on a sim DB), trip_id→route_id at ingest, DataModeBanner + route Source line. Tested with a stub OTD server; no real key. Acceptance 1 (24 h soak) and 10 (fresh clone) still open (see STEP-8.md). Gate PASS.
+- Acceptance 10 (2026-12-19, run by the user): a fresh clone with `-p btfresh` backfilled 7 days in 69 s; back-test reproduced coverage 0.737, MAE 55.3 s vs 113.3 s baseline.

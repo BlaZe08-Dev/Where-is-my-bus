@@ -62,6 +62,13 @@ make logs s=worker
 make psql c="select count(*) from raw_pings"
 ```
 
+## Troubleshooting
+
+- **A second clone shares this one's data.** The compose project is named `bustruth` (top of
+  `docker-compose.yml`), so every clone uses the same containers and volumes, including the database.
+  Start a second copy under another name, and stop the first one, since the ports are fixed:
+  `docker compose -p <other-name> up --build`.
+
 ## Not in scope
 
 ML models, ticketing/payments, trip planning, rider accounts, multi-city, a native mobile app.

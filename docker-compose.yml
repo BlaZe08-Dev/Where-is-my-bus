@@ -9,6 +9,7 @@ x-py-env: &py-env
 services:
   db:
     image: postgis/postgis:16-3.4
+    command: ["postgres", "-c", "max_wal_size=2GB"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-bustruth}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bustruth}
