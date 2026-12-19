@@ -199,3 +199,17 @@ one `ingest_fetch` stores pings with `source='otd'`.
 Done when: acceptance criteria 1–10 (TESTING.md §1) are each checked and noted in `docs/reports/STEP-8.md`;
 README lets a new developer start everything with one `docker compose up` (acceptance 10).
 Commit: `step 8: live OTD switch and data-mode labelling`
+
+## Step 9: My commute with Geniffy (≈1 h; required by Studio1)
+
+**Goal:** a rider saves their commute in words; the Stop ETA page shows that route's score and the next arrivals as
+ranges, with a "Remembered by Geniffy" source line. Spec: API.md `/api/me/*`, FRONTEND.md "My commute card", D14.
+
+Files: `api/geniffy_client.py`, `api/me.py`, schemas, `worker/config.py` (`GENIFFY_API_KEY`), `pyproject.toml`,
+`.env.example`, `web/src/components/MyCommute.tsx`, `api.ts`/`types.ts`, StopEta + RouteDetail, README section.
+
+Tests: `tests/api/test_me.py` with Geniffy mocked: add/search/ask/forget, matching, hint, no key → 503,
+RateLimitError → 503, bad rider_id → 422.
+
+Done when: gate passes; with a key, save → score + range + source line; without, a grey note and nothing else changes.
+Commit: `step 9: My commute with Geniffy`

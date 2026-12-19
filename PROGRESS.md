@@ -13,6 +13,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 6 FastAPI endpoints per docs/API.md
 - [x] 7 Frontend: scorecards, route detail, stop ETA, feed health, methodology
 - [x] 8 Live OTD switch + simulated/live labelling
+- [x] 9 My commute with Geniffy (required by Studio1)
 
 ## Acceptance criteria (docs/TESTING.md §1)
 
@@ -53,3 +54,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - Step 7 (2026-12-19): 5 pages on the real API, checked at 375/1280 px in headless Chromium. MapLibre v6 worker fixed via setWorkerUrl; no-WebGL fallback. CARTO tiles now return "API KEY REQUIRED" placeholders: needs a decision (see STEP-7.md). No mocks (API exists). Gate PASS.
 - Step 8 (2026-12-19): live branch (refuses without OTD_KEY or on a sim DB), trip_id→route_id at ingest, DataModeBanner + route Source line. Tested with a stub OTD server; no real key. Acceptance 1 (24 h soak) and 10 (fresh clone) still open (see STEP-8.md). Gate PASS.
 - Acceptance 10 (2026-12-19, run by the user): a fresh clone with `-p btfresh` backfilled 7 days in 69 s; back-test reproduced coverage 0.737, MAE 55.3 s vs 113.3 s baseline.
+- Step 9 (2026-12-19): "My commute" via Geniffy 0.9.0 (`/api/me/*`, MyCommute card, D14). Tested with Geniffy mocked; not run against the real service (no key). See STEP-9.md.

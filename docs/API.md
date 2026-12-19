@@ -217,3 +217,25 @@ live in `api/queries.py::HEALTH_THRESHOLDS` and are the ones in `threshold_text`
 }
 ```
 If the back-test hasn't run yet: `404 {"detail": "backtest not run"}`.
+
+## /api/me/*: My commute (Geniffy, step 9)
+`rider_id` is a UUID made by the browser (anything else → 422). Memories live in the Geniffy space
+`bustruth-rider-<uuid>`. With no `GENIFFY_API_KEY` every endpoint returns `503 {"detail": "My commute is off: no Geniffy key set"}`;
+any Geniffy error (rate limit, usage limit, auth, connection) returns `503` with a short plain message. Never 500.
+
+- `POST /api/me/commute` body `{"rider_id", "text"}` (text 1–300 chars) → `{"saved": true}`. Stored with label `commute`.
+- `GET /api/me/commute?rider_id=` → search("my bus route, stop and time", limit 5), top memory only:
+```json
+{ "memory_text": "867 from Civil Lines around 8:10 on weekdays",
+  "source_line": "867 from Civil Lines around 8:10 on weekdays [note, 2026-10-05]",
+  "route": { "…": "same object as one item of /api/routes" },
+  "stop": { "stop_id": "S0601", "name": "Civil Lines Community Centre" },
+  "arrivals": [ "first 3 Arrival objects of /api/stops/{stop}/eta whose route_id is the matched route" ],
+  "hint": null }
+```
+  Matching is plain string matching, no LLM. Route: whole-word, case-insensitive `route_short_name` in the text (longest wins).
+  Stop: for each stop, the longest leading run of its name's words found as a phrase in the text (≥ 2 words, or the whole
+  name); stops on the matched route win, then the longer match, then the earliest on the route. No match → that field is
+  `null` and `hint` says why, e.g. `"Couldn't find route 867 in our network"`. No memory yet → all null, `arrivals: []`.
+- `POST /api/me/ask` body `{"rider_id", "question"}` → `{"answer": str|null, "message": str|null}` (Geniffy `ask`).
+- `DELETE /api/me?rider_id=` → `{"forgotten": true}` (Geniffy `forget_space`).

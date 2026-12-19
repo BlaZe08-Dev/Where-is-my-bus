@@ -49,6 +49,18 @@ prints why and refuses to start. It never falls back to simulated data. To go ba
 `DATA_MODE=simulated` and run `make reset && make up`.
 Read the OTD terms and conditions before publishing anything. BusTruth never republishes the raw feed.
 
+## Geniffy in BusTruth
+
+"My commute" (top of the Stop arrivals page) saves one sentence about your commute, such as "867 from Civil Lines
+around 8:10 on weekdays", in [Geniffy](https://github.com/Geniffy/geniffy-python). BusTruth then shows that route's
+reliability score and the next buses as ranges.
+
+- **What is stored:** only the text you type (300 characters max), under a random anonymous id
+  (`bustruth-rider-<uuid>`) that your browser makes and keeps in localStorage. No name, email or location.
+- **Forget:** the "Forget me" button deletes everything Geniffy holds for that id and clears the id from the browser.
+- **Key:** put `GENIFFY_API_KEY=<your key>` in `.env`, then `docker compose up -d --build api`. Without a key the
+  card shows a grey "off" note and the rest of BusTruth works as before.
+
 ## Development
 
 This repo is set up for Claude Code: `CLAUDE.md` (plus `worker/`, `api/`, `web/` CLAUDE.md files),

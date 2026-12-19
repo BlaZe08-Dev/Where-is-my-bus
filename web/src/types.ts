@@ -134,3 +134,13 @@ export interface Backtest {
   horizons: BacktestRow[];
   verdict_text: string;
 }
+
+export interface Commute {
+  memory_text: string | null;
+  source_line: string | null;
+  route: RouteScore | null;
+  stop: { stop_id: string; name: string } | null;
+  arrivals: Arrival[];
+  hint: string | null;
+}
+export interface AskResult { answer: string | null; message: string | null; }

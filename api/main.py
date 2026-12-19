@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg_pool import PoolTimeout
 
-from api import queries
+from api import me, queries
 from api.deps import cache, get_conn, get_eta_model, pool
 from api.schemas import (
     Backtest,
@@ -25,7 +25,8 @@ from api.schemas import (
 )
 
 app = FastAPI(title="BusTruth API", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["GET"], allow_headers=["*"])
+app.include_router(me.router)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["GET", "POST", "DELETE"], allow_headers=["*"])
 
 
 @app.get("/api/health")

@@ -1,5 +1,5 @@
 import { Link, useOutletContext, useParams } from "react-router-dom";
-import { getRoute, getRouteHourly, useApi } from "../api";
+import { COMMUTE_ROUTE_KEY, getRoute, getRouteHourly, useApi } from "../api";
 import HeadwayHistogram from "../components/HeadwayHistogram";
 import HourlyHeatmap from "../components/HourlyHeatmap";
 import RouteMap from "../components/RouteMap";
@@ -24,6 +24,7 @@ export default function RouteDetail() {
   return (
     <section>
       <Link to="/">← All routes</Link>
+      {localStorage.getItem(COMMUTE_ROUTE_KEY) === r.route_id && <p className="muted small">★ Your commute route</p>}
       <h1>{r.short_name} <span className="muted">{r.long_name}</span></h1>
       <p><ScoreBadge index={r.reliability_index} label={r.label} lowSample={r.low_sample} />{" "}
         <span className="muted">from {num(r.n_headways)} gaps between buses over {r.n_days} days</span></p>

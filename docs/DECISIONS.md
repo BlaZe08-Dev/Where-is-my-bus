@@ -63,3 +63,9 @@ Replaces D7. Each resample shares one trip factor across segments (METHODOLOGY �
 ρ is estimated from training data as the mean Spearman correlation of consecutive segment ranks.
 On the 7-day sim (hold-out 2026-12-18): ρ = 0.165, pooled coverage 0.683 → 0.739, MAE 55.4 → 55.3 s
 (STEP-5.md, "v2"). Still below the 80% target; no further tuning on the hold-out day.
+
+### D14: Geniffy stores each rider's commute in plain words
+"My commute" saves a rider's free-text commute in Geniffy (required by Studio1). The rider is an anonymous
+browser-made UUID (space `bustruth-rider-<uuid>`): no accounts, no personal data. Route and stop are matched to the
+network by plain string matching, no LLM. Geniffy is optional at runtime: no key → the feature is off (503) and
+everything else works. "Forget me" deletes the whole space.

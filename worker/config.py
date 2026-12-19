@@ -45,6 +45,9 @@ class Settings:
     OTD_STATIC_GTFS_URL: str = field(default_factory=lambda: _env("OTD_STATIC_GTFS_URL", ""))
     OTD_STATIC_GTFS_PATH: str = field(default_factory=lambda: _env("OTD_STATIC_GTFS_PATH", ""))
 
+    # --- Geniffy "My commute" (step 9). Empty = feature off. Never log it.
+    GENIFFY_API_KEY: str = field(default_factory=lambda: _env("GENIFFY_API_KEY", ""), repr=False)
+
     # --- poller (METHODOLOGY §1)
     POLL_INTERVAL_S: int = field(default_factory=lambda: _int("POLL_INTERVAL_S", 30))
     FETCH_TIMEOUT_S: int = 15

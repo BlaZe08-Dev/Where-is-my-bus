@@ -62,7 +62,10 @@ No Indian-city version was found.
    headway histogram and the red hours on the heatmap.
 4. **ETA range (30 s):** a stop on a Good route with a tight range, then the back-test
    coverage on the Methodology page.
-5. **Close (20 s):** "Open feeds exist. We make them accountable." Any GTFS-RT city plugs in;
+5. **My commute (Geniffy, 30 s):** Stop ETA → My commute: type "867 from Civil Lines around 8:10 on weekdays",
+   save; see the route's score and range first with the "Remembered by Geniffy" source line; then ask
+   "What do you remember about me?".
+6. **Close (20 s):** "Open feeds exist. We make them accountable." Any GTFS-RT city plugs in;
    today's demo is on a synthetic network because the OTD key is pending (say this plainly).
 
 ## 8. Risks

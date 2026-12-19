@@ -100,3 +100,13 @@ Every data view handles loading (skeleton), error (`ErrorBox` with retry), and e
 
 `src/mocks/*.json` copied from the API.md examples. `VITE_USE_MOCKS=1 npm run dev` lets
 frontend work start before the backend exists.
+
+## My commute card (top of Stop ETA, step 9)
+- `rider_id` = `crypto.randomUUID()` in localStorage (`bustruth_rider_id`). Calls `/api/me/*` (API.md).
+- Empty state: text box "Describe your commute, e.g. 867 from Civil Lines around 8:10 on weekdays" + Save.
+- Saved state: route chip + reliability badge (with sample size), the stop, the next arrivals as range chips,
+  the hint if route/stop wasn't found, then small grey "<source line> · Remembered by Geniffy".
+- "What does Geniffy remember?" panel (`/api/me/ask`, default question "What do you remember about me?") and a
+  "Forget me" button behind a confirm dialog (`DELETE /api/me`, then clear localStorage).
+- Route detail shows "★ Your commute route" when it is the saved route (route id kept in localStorage).
+- If `/api/me/*` returns 503, show only a quiet grey note; the rest of the page is unaffected.

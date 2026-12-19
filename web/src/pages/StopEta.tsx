@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { ApiError, getNearby, getStopEta, searchStops, useApi } from "../api";
 import ConfidencePill, { CONF_COLOR } from "../components/ConfidencePill";
+import MyCommute from "../components/MyCommute";
 import NearbyMap from "../components/NearbyMap";
 import RangeBar from "../components/RangeBar";
 import { EmptyState, ErrorBox, Loading } from "../components/States";
@@ -81,6 +82,7 @@ export default function StopEta() {
     <section>
       <h1>Stop arrivals</h1>
       <p className="muted">Arrival times as a range, with how much to trust them.</p>
+      <MyCommute />
       <div className="near-buttons">
         <button onClick={nearMe}>Near me</button>
         {demoBtn}

@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from typing import Literal
+from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 Label = Literal["Good", "Fair", "Poor"]
 ConfidenceT = Literal["high", "medium", "low"]
@@ -216,3 +217,32 @@ class Backtest(BaseModel):
     pooled: BacktestRow
     horizons: list[BacktestRow]
     verdict_text: str
+
+
+class CommuteIn(BaseModel):
+    rider_id: UUID
+    text: str = Field(min_length=1, max_length=300)
+
+
+class AskIn(BaseModel):
+    rider_id: UUID
+    question: str = Field(min_length=1, max_length=300)
+
+
+class AskOut(BaseModel):
+    answer: str | None
+    message: str | None
+
+
+class CommuteStop(BaseModel):
+    stop_id: str
+    name: str
+
+
+class CommuteOut(BaseModel):
+    memory_text: str | None
+    source_line: str | None
+    route: RouteScore | None
+    stop: CommuteStop | None
+    arrivals: list[Arrival]
+    hint: str | None

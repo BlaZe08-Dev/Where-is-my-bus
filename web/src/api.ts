@@ -1,7 +1,7 @@
 // All fetches go through here (web/CLAUDE.md). Shapes: src/types.ts ↔ docs/API.md.
 import { useEffect, useState } from "react";
 import type {
-  Backtest, FeedHealth, Meta, NearbyStops, RouteDetail, RouteHourly, RouteSort, RoutesResponse,
+  AskResult, Backtest, Commute, FeedHealth, Meta, NearbyStops, RouteDetail, RouteHourly, RouteSort, RoutesResponse,
   StopEta, StopSearch,
 } from "./types";
 
@@ -11,10 +11,10 @@ export class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string): Promise<T> {
+async function get<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path);
+    res = await fetch(path, init);
   } catch {
     throw new ApiError(0, `${path}: network error`);
   }
@@ -37,6 +37,26 @@ export const getNearby = (lat: number, lon: number, radius_m = 800) =>
 export const getStopEta = (id: string) => get<StopEta>(`/api/stops/${enc(id)}/eta`);
 export const getFeedHealth = () => get<FeedHealth>("/api/feed/health");
 export const getBacktest = () => get<Backtest>("/api/backtest");
+
+
+// "My commute" (docs/API.md /api/me). rider_id is an anonymous UUID kept in localStorage.
+const RIDER_KEY = "bustruth_rider_id";
+export const COMMUTE_ROUTE_KEY = "bustruth_commute_route";
+export const riderId = () => {
+  let id = localStorage.getItem(RIDER_KEY);
+  if (!id) localStorage.setItem(RIDER_KEY, (id = crypto.randomUUID()));
+  return id;
+};
+const post = (path: string, body: object) =>
+  get<unknown>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export const getCommute = () => get<Commute>(`/api/me/commute?rider_id=${riderId()}`);
+export const saveCommute = (text: string) => post("/api/me/commute", { rider_id: riderId(), text });
+export const askMe = (question: string) => post("/api/me/ask", { rider_id: riderId(), question }) as Promise<AskResult>;
+export const forgetMe = async () => {
+  await get<unknown>(`/api/me?rider_id=${riderId()}`, { method: "DELETE" });
+  localStorage.removeItem(RIDER_KEY);
+  localStorage.removeItem(COMMUTE_ROUTE_KEY);
+};
 
 export interface ApiState<T> { data?: T; error?: ApiError; loading: boolean; retry: () => void; }
 
