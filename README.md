@@ -77,7 +77,7 @@ stop, as ranges. Close the app, come back later, and it still knows the commute.
 | Continue | The memory is matched to a route and stop, and BusTruth shows that route's reliability score and the next arrivals at that stop. | [`api/me.py`](api/me.py) (`match_commute`, `get_commute`) |
 
 - **Spaces:** one per rider, `bustruth-rider-<uuid>`, from a random id the browser keeps in localStorage. Riders never share a space. See [`api/geniffy_client.py`](api/geniffy_client.py) (`space_id`).
-- **Data:** synthetic network data; Geniffy stores only the text the rider types, with no name, email or location. Each rider's memory is kept separate, and the "Forget me" button deletes the rider's whole space with `forget_space` ([`api/me.py`](api/me.py) `forget`, [`web/src/api.ts`](web/src/api.ts) `forgetMe`).
+- **Privacy:** only the commute text the rider types is stored (no name, email or location), inside one Geniffy space per anonymous `rider_id`. Pressing **Forget me** in the My commute card or Assistant deletes that rider's entire Geniffy space via `forget_space` ([`api/me.py`](api/me.py) `forget`, [`web/src/api.ts`](web/src/api.ts) `forgetMe`) and clears the browser's `rider_id`. Note that the Geniffy service provider may keep server or access logs that we do not control.
 - **Key:** `GENIFFY_API_KEY` lives in `.env` on the server only (see [`.env.example`](.env.example)) and is never committed.
 
 ### Built with Geniffy

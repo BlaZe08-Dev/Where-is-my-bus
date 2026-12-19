@@ -87,7 +87,12 @@ export default function Assistant() {
           <p className="muted small" style={{ margin: 0 }}>Powered by Geniffy · personalized route & arrival memory</p>
         </div>
         {saved && (
-          <button className="btn-danger small" onClick={handleForget} disabled={busy}>Forget me</button>
+          <div style={{ textAlign: "right" }}>
+            <button className="btn-danger small" onClick={handleForget} disabled={busy}>Forget me</button>
+            <p className="muted small" style={{ margin: "0.25rem 0 0", maxWidth: 280 }}>
+              Deletes your saved commute and everything Geniffy remembers about you from this browser's rider space.
+            </p>
+          </div>
         )}
       </div>
 

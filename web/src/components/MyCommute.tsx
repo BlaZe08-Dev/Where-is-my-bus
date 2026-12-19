@@ -78,6 +78,9 @@ export default function MyCommute() {
         <input className="search" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask about your commute" />
         <button onClick={ask} disabled={busy || !q.trim()}>Ask</button>{" "}
         <button onClick={forget} disabled={busy}>Forget me</button>
+        <p className="muted small" style={{ margin: "0.25rem 0 0" }}>
+          Deletes your saved commute and everything Geniffy remembers about you from this browser's rider space.
+        </p>
         {answer && <p>{answer}</p>}
       </details>
       {err && <p className="error-box" role="alert">{err}</p>}
