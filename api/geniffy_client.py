@@ -1,11 +1,15 @@
 """Geniffy access for "My commute" (DECISIONS D14). A dependency so tests can replace it. The key is never logged."""
 from __future__ import annotations
 
+import functools
+import logging
+
 import geniffy
 from fastapi import HTTPException
 
 from worker.config import settings
 
+log = logging.getLogger("bustruth.me")
 NO_KEY = "My commute is off: no Geniffy key set"
 
 
@@ -31,3 +35,17 @@ def guarded(fn):
         raise HTTPException(503, "My commute is off: the Geniffy key was rejected.") from None
     except geniffy.GeniffyError:
         raise HTTPException(503, "My commute is unavailable right now. Try again later.") from None
+
+
+def safe(handler):
+    """Any unexpected error in a /api/me/* handler becomes a logged 503, never a 500."""
+    @functools.wraps(handler)
+    def wrapper(*a, **kw):
+        try:
+            return handler(*a, **kw)
+        except HTTPException:
+            raise
+        except Exception:
+            log.exception("My commute failed in %s", handler.__name__)
+            raise HTTPException(503, "My commute hit a problem. Try again later.") from None
+    return wrapper

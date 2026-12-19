@@ -10,10 +10,11 @@ from psycopg.rows import dict_row
 
 from api import queries
 from api.deps import get_conn, get_eta_model
-from api.geniffy_client import get_geniffy, guarded, space_id
+from api.geniffy_client import get_geniffy, guarded, safe, space_id
 from api.schemas import AskIn, AskOut, CommuteIn, CommuteOut
 
 router = APIRouter(prefix="/api/me")
+COMMUTE_LABELS = {"kind": "commute"}  # geniffy labels are name/value pairs, not a list
 QUERY = "my bus route, stop and time"
 
 
@@ -60,12 +61,14 @@ def match_commute(conn: psycopg.Connection, text: str) -> tuple[dict | None, dic
 
 
 @router.post("/commute")
+@safe
 def save_commute(body: CommuteIn, g=Depends(get_geniffy)) -> dict:
-    guarded(lambda: g.space(space_id(body.rider_id)).memories.add(body.text, labels=["commute"]))
+    guarded(lambda: g.space(space_id(body.rider_id)).memories.add(body.text, labels=COMMUTE_LABELS))
     return {"saved": True}
 
 
 @router.get("/commute", response_model=CommuteOut)
+@safe
 def get_commute(rider_id: UUID, g=Depends(get_geniffy), conn: psycopg.Connection = Depends(get_conn)) -> dict:
     mem = g.space(space_id(rider_id))
     found = guarded(lambda: mem.search(QUERY, limit=5))
@@ -86,12 +89,14 @@ def get_commute(rider_id: UUID, g=Depends(get_geniffy), conn: psycopg.Connection
 
 
 @router.post("/ask", response_model=AskOut)
+@safe
 def ask(body: AskIn, g=Depends(get_geniffy)) -> dict:
     a = guarded(lambda: g.space(space_id(body.rider_id)).ask(body.question))
     return {"answer": a.answer, "message": a.message}
 
 
 @router.delete("")
+@safe
 def forget(rider_id: UUID = Query(...), g=Depends(get_geniffy)) -> dict:
     guarded(lambda: g.forget_space(space_id(rider_id)))
     return {"forgotten": True}

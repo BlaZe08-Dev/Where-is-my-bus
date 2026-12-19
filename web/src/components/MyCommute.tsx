@@ -13,11 +13,22 @@ export default function MyCommute() {
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState("What do you remember about me?");
   const [answer, setAnswer] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const saved = !!c.data?.memory_text;
+  // Geniffy takes ~5-10 s to index a new note: re-check until it appears (max ~40 s)
+  useEffect(() => {
+    if (!waiting) return;
+    if (saved) return setWaiting(false);
+    const n = { tries: 0 };
+    const id = setInterval(() => (++n.tries > 12 ? setWaiting(false) : c.retry()), 3000);
+    return () => clearInterval(id);
+  }, [waiting, saved]); // eslint-disable-line react-hooks/exhaustive-deps
   const routeId = c.data?.route?.route_id;
   useEffect(() => {
     if (routeId) localStorage.setItem(COMMUTE_ROUTE_KEY, routeId);
   }, [routeId]);
 
+  if (waiting && !saved) return <div className="card"><h2>My commute</h2><p className="muted">Saving your commute…</p></div>;
   if (c.loading) return <Loading lines={2} />;
   if (!c.data) {
     const off = (c.error as ApiError | undefined)?.status === 503;
@@ -29,7 +40,7 @@ export default function MyCommute() {
     try { await fn(); after?.(); } catch (e) { setErr((e as ApiError).message); }
     setBusy(false);
   };
-  const save = () => run(() => saveCommute(text.trim()), () => { setText(""); c.retry(); });
+  const save = () => run(() => saveCommute(text.trim()), () => { setText(""); setWaiting(true); });
   const ask = () => run(async () => { const r = await askMe(q); setAnswer(r.answer ?? r.message ?? "No answer."); });
   const forget = () => {
     if (!window.confirm("Forget everything Geniffy remembers about your commute? This can't be undone.")) return;

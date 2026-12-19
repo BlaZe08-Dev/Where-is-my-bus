@@ -25,6 +25,7 @@ class FakeSpace:
 
     def _add(self, text, **kw):
         self._boom()
+        assert isinstance(kw.get("labels"), dict), "real geniffy does dict(labels): a list raises ValueError"
         self.store.append((text, kw))
 
     def _boom(self):
@@ -77,7 +78,7 @@ def test_add_search_ask_forget(env):
     c, fake = env
     t = "867 from Civil Lines around 8:10 on weekdays"
     assert c.post("/api/me/commute", json={"rider_id": RID, "text": t}).json() == {"saved": True}
-    assert fake.store == [(t, {"labels": ["commute"]})] and fake.spaces[-1] == f"bustruth-rider-{RID}"
+    assert fake.store == [(t, {"labels": {"kind": "commute"}})] and fake.spaces[-1] == f"bustruth-rider-{RID}"
     j = c.get(f"/api/me/commute?rider_id={RID}").json()
     assert j["memory_text"] == t and "[note, 2026-10-05]" in j["source_line"]
     assert j["route"]["short_name"] == "867" and j["stop"]["name"].startswith("Civil Lines") and j["hint"] is None
@@ -109,3 +110,11 @@ def test_missing_key_is_503(two_days, monkeypatch):
     monkeypatch.setattr(geniffy_client, "settings", dataclasses.replace(geniffy_client.settings, GENIFFY_API_KEY=""))
     r = TestClient(app).get(f"/api/me/commute?rider_id={RID}")
     assert r.status_code == 503 and r.json()["detail"] == "My commute is off: no Geniffy key set"
+
+
+def test_unexpected_error_is_503_not_500(env):
+    c, fake = env
+    fake.fail = ValueError("boom")
+    c = TestClient(app, raise_server_exceptions=False)
+    assert c.post("/api/me/commute", json={"rider_id": RID, "text": "867 from Civil Lines"}).status_code == 503
+    assert c.get(f"/api/me/commute?rider_id={RID}").status_code == 503
