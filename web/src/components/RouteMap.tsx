@@ -35,7 +35,7 @@ export default function RouteMap({ detail }: { detail: RouteDetail }) {
     map.current = m;
     m.on("load", () => {
       m.addSource("shape", { type: "geojson", data: { type: "Feature", geometry: detail.shape, properties: {} } });
-      m.addLayer({ id: "shape", type: "line", source: "shape", paint: { "line-color": "#0b5cad", "line-width": 4 } });
+      m.addLayer({ id: "shape", type: "line", source: "shape", paint: { "line-color": "#ddf6a6", "line-width": 4 } });
       m.addSource("stops", {
         type: "geojson",
         data: { type: "FeatureCollection", features: detail.stops.map((s) => ({
@@ -43,10 +43,10 @@ export default function RouteMap({ detail }: { detail: RouteDetail }) {
         })) },
       });
       m.addLayer({ id: "stops", type: "circle", source: "stops",
-        paint: { "circle-radius": 5, "circle-color": "#fff", "circle-stroke-color": "#0b5cad", "circle-stroke-width": 2 } });
+        paint: { "circle-radius": 5, "circle-color": "#141814", "circle-stroke-color": "#ddf6a6", "circle-stroke-width": 2 } });
       m.addSource("vehicles", { type: "geojson", data: vehiclesFC(detail) });
       m.addLayer({ id: "vehicles", type: "circle", source: "vehicles",
-        paint: { "circle-radius": 8, "circle-color": "#c62828", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+        paint: { "circle-radius": 8, "circle-color": "#e5484d", "circle-stroke-color": "#141814", "circle-stroke-width": 2.5 } });
       const b = new maplibregl.LngLatBounds();
       detail.shape.coordinates.forEach((c) => b.extend(c));
       if (!b.isEmpty()) m.fitBounds(b, { padding: 30, duration: 0 });

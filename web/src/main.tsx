@@ -7,6 +7,8 @@ import RouteDetail from "./pages/RouteDetail";
 import StopEta from "./pages/StopEta";
 import FeedHealth from "./pages/FeedHealth";
 import Methodology from "./pages/Methodology";
+import Welcome from "./pages/Welcome";
+import Assistant from "./pages/Assistant";
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -15,6 +17,8 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Scorecards />} />
+          <Route path="/welcome" element={<Welcome />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/routes/:routeId" element={<RouteDetail />} />
           <Route path="/stops" element={<StopEta />} />
           <Route path="/stops/:stopId" element={<StopEta />} />

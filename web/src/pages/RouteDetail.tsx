@@ -6,7 +6,7 @@ import RouteMap from "../components/RouteMap";
 import ScoreBadge from "../components/ScoreBadge";
 import { EmptyState, ErrorBox, Loading } from "../components/States";
 import Updated from "../components/Updated";
-import { num } from "../format";
+import { mins, num, pct } from "../format";
 import type { Meta } from "../types";
 
 export default function RouteDetail() {
@@ -29,6 +29,40 @@ export default function RouteDetail() {
       <p><ScoreBadge index={r.reliability_index} label={r.label} lowSample={r.low_sample} />{" "}
         <span className="muted">from {num(r.n_headways)} gaps between buses over {r.n_days} days</span></p>
       {d.error && <ErrorBox error={d.error} retry={d.retry} />}
+
+      <div className="rel-progress">
+        <div className="rel-progress-head">
+          <span>RELIABILITY INDEX</span>
+          <strong>{r.reliability_index == null ? "—" : r.reliability_index.toFixed(1)} / 100</strong>
+        </div>
+        <div className="rel-track">
+          <div className="rel-fill" style={{ width: `${Math.min(100, Math.max(0, r.reliability_index ?? 0))}%` }} />
+        </div>
+      </div>
+
+      <div className="bento-grid">
+        <div className="bento-tile">
+          <div className="bento-val">{mins(r.ewt_s)}</div>
+          <div className="bento-lbl">Extra wait</div>
+          <div className="bento-sub">beyond timetable</div>
+        </div>
+        <div className="bento-tile">
+          <div className="bento-val">{pct(r.ghost_rate)}</div>
+          <div className="bento-lbl">Ghost windows</div>
+          <div className="bento-sub">15-min no-bus gaps</div>
+        </div>
+        <div className="bento-tile">
+          <div className="bento-val">{pct(r.bunching_share)}</div>
+          <div className="bento-lbl">Bunching</div>
+          <div className="bento-sub">under half headway</div>
+        </div>
+        <div className="bento-tile">
+          <div className="bento-val">{r.ping_gap_p90_s == null ? "—" : `${Math.round(r.ping_gap_p90_s)} s`}</div>
+          <div className="bento-lbl">Ping gap (p90)</div>
+          <div className="bento-sub">feed silence 90th pct</div>
+        </div>
+      </div>
+
       <ul className="summary">{detail.summary_text.map((t) => <li key={t}>{t}</li>)}</ul>
 
       <h2>Live map</h2>

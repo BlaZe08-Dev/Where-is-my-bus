@@ -28,10 +28,10 @@ export default function NearbyMap({ result, onStop, onPick }: Props) {
       const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
       m.addSource("center", { type: "geojson", data: empty });
       m.addLayer({ id: "center", type: "circle", source: "center",
-        paint: { "circle-radius": 7, "circle-color": "#0b5cad", "circle-stroke-color": "#fff", "circle-stroke-width": 3 } });
+        paint: { "circle-radius": 7, "circle-color": "#ddf6a6", "circle-stroke-color": "#141814", "circle-stroke-width": 3 } });
       m.addSource("stops", { type: "geojson", data: empty });
       m.addLayer({ id: "stops", type: "circle", source: "stops",
-        paint: { "circle-radius": 7, "circle-color": "#fff", "circle-stroke-color": "#c62828", "circle-stroke-width": 3 } });
+        paint: { "circle-radius": 7, "circle-color": "#141814", "circle-stroke-color": "#e5484d", "circle-stroke-width": 3 } });
       setReady(true);
     });
     m.on("click", (e: maplibregl.MapMouseEvent) => {
