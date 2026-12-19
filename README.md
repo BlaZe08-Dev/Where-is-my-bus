@@ -2,6 +2,18 @@
 
 **Tracking apps tell you when the bus will come. BusTruth tells you how much to believe it.**
 
+### 🚍 Live demo: **[bustruth.onrender.com](https://bustruth.onrender.com)**
+
+> Hosted on Render's free tier: if nobody has opened it for a while, the first load takes about a minute to wake up.
+
+| Try this | Where |
+|---|---|
+| Route reliability scores | [Routes](https://bustruth.onrender.com/) |
+| Arrival ranges + "My commute" (Geniffy) | [Map & ETA](https://bustruth.onrender.com/stops) |
+| Ask Geniffy what it remembers | [Assistant](https://bustruth.onrender.com/assistant) |
+| Feed audit | [Feed health](https://bustruth.onrender.com/health) |
+| Back-test accuracy | [Methodology](https://bustruth.onrender.com/methodology) |
+
 BusTruth reads a city's public real-time bus feed (GTFS-RT), checks how trustworthy it is,
 and shows riders a reliability score per route and arrival times as a range ("about 6 min,
 range 4–9"). It also publishes a Feed Health page for the feed itself. The ranges are
