@@ -66,6 +66,7 @@ class Settings:
     MIN_SEGMENT_N: int = 20
     ETA_RESAMPLES: int = 500
     ETA_MAX_VEHICLE_AGE_S: int = 300
+    PASSED_STOP_M: float = 30.0          # a bus this close to the stop counts as past it
     BACKTEST_HORIZONS_MIN: tuple[int, ...] = (5, 10, 15)
     BACKTEST_MAX_ARRIVALS: int = 4000
     TARGET_COVERAGE: float = 0.80

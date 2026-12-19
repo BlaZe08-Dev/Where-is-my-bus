@@ -37,7 +37,7 @@ def test_quantile_order_property():   # acceptance 6: 200 random states
     rng = np.random.default_rng(7)
     for _ in range(200):
         stop = int(rng.integers(2, 7))
-        dist = float(rng.uniform(0, DIST[stop - 1] - 1))
+        dist = float(rng.uniform(0, DIST[stop - 1] - 31))
         age = int(rng.integers(0, 400))
         ri = None if rng.random() < 0.2 else float(rng.uniform(0, 100))
         r = m.predict("R", PING, dist, stop, PING + age, ri)
@@ -49,6 +49,8 @@ def test_passed_stop_is_none():
     m = model()
     assert m.predict("R", PING, 1600.0, 4, PING, 80) is None   # stop 4 is at 1500 m
     assert m.predict("R", PING, 1500.0, 4, PING, 80) is None   # exactly at the stop counts as passed
+    assert m.predict("R", PING, 1471.0, 4, PING, 80) is None   # within PASSED_STOP_M (30 m) counts as passed
+    assert m.predict("R", PING, 1469.0, 4, PING, 80) is not None
     assert m.predict("X", PING, 0.0, 4, PING, 80) is None      # unknown route
 
 
@@ -108,3 +110,13 @@ def test_correlation_widens_range():
     r9 = m9.predict("R", PING, 0.0, 6, PING, 80)
     assert r9.p90_s - r9.p10_s > 1.5 * (r0.p90_s - r0.p10_s)
     assert 0 <= r9.p10_s <= r9.p50_s <= r9.p90_s
+
+
+def test_arriving_now():
+    # 30 m left of a 500 m segment of exactly 100 s: total 6 s, p90 ceil = 1 min -> "arriving now"
+    r = model(seg_value=100.0).predict("R", PING, 1350.0, 4, PING, 80)
+    assert (r.eta_min, r.p10_min, r.p90_min, r.text) == (0, 0, 1, "arriving now")
+    r = model(seg_value=100.0).predict("R", PING, 1350.0, 4, PING + 30, 80)   # eta clipped to 0
+    assert (r.eta_min, r.p10_min, r.p90_min, r.text) == (0, 0, 1, "arriving now")
+    r = model(seg_value=100.0).predict("R", PING, 1000.0, 4, PING, 80)        # 100 s: p90 ceil = 2 min
+    assert r.text == "about 2 min (1-2)"

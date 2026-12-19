@@ -59,20 +59,25 @@ class EtaResult:
     ping_age_s: int
 
     @property
+    def arriving(self) -> bool:
+        """METHODOLOGY §5 step 7: ceil(p90/60) <= 1 shows as "arriving now" (0 / 0-1 min)."""
+        return -int(-self.p90_s // 60) <= 1
+
+    @property
     def eta_min(self) -> int:
-        return round(self.p50_s / 60)
+        return 0 if self.arriving else round(self.p50_s / 60)
 
     @property
     def p10_min(self) -> int:
-        return int(self.p10_s // 60)
+        return 0 if self.arriving else int(self.p10_s // 60)
 
     @property
     def p90_min(self) -> int:
-        return -int(-self.p90_s // 60)   # ceil
+        return 1 if self.arriving else -int(-self.p90_s // 60)   # ceil
 
     @property
     def text(self) -> str:
-        return f"about {self.eta_min} min ({self.p10_min}-{self.p90_min})"
+        return "arriving now" if self.arriving else f"about {self.eta_min} min ({self.p10_min}-{self.p90_min})"
 
 
 def build_segment_obs(conn: psycopg.Connection) -> int:
@@ -168,13 +173,13 @@ class EtaModel:
 
     def predict(self, route_id: str, ping_ts: int, dist_m: float, stop_sequence: int, now: int,
                 route_index: float | None) -> EtaResult | None:
-        """METHODOLOGY §5 steps 1-7. None if the bus has already passed the stop. Guarantees p10 <= p50 <= p90.
+        """METHODOLOGY §5 steps 1-7. None if the bus has passed the stop (within PASSED_STOP_M of it counts as passed). Guarantees p10 <= p50 <= p90.
         Also None when the route or stop is unknown, or the route has no samples at all for this day type."""
         if route_id not in self.stops:
             return None
         seq, d = self.stops[route_id]
         k = int(np.searchsorted(seq, stop_sequence))
-        if k == len(seq) or seq[k] != stop_sequence or dist_m >= d[k]:
+        if k == len(seq) or seq[k] != stop_sequence or dist_m >= d[k] - settings.PASSED_STOP_M:
             return None
         j = max(int(np.searchsorted(d, dist_m, "right")) - 1, 0)  # bus before the first stop: whole first segment
         seg_len = d[j + 1] - d[j]

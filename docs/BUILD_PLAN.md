@@ -188,7 +188,9 @@ static zip if a URL is given), `Makefile` (`make reset-live`), the web `SimBanne
 "Source: …". README section "Switching to live OTD data".
 
 Details: refuse to start live mode without `OTD_KEY`; never mix modes in one DB; record
-`feed_fetches.source`. If no key is available tonight, implement and unit-test the branch with a
+`feed_fetches.source`. When `route_id` is missing but `trip_id` is present, look up `route_id` from
+`gtfs_trips`; count pings with neither in `n_missing_trip`. Test with a fixture entity that has only
+`trip_id`. If no key is available tonight, implement and unit-test the branch with a
 recorded `.pb` fixture served by a stub HTTP server, and say so in the report.
 
 Tests: `test_run_live.py`: live mode without a key raises a clear error; with a stub server URL,

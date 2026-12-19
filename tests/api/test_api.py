@@ -98,7 +98,10 @@ def test_eta_invariant(client):
         assert len(arr) <= 8 and [a["eta_min"] for a in arr] == sorted(a["eta_min"] for a in arr)
         for a in arr:
             assert a["p10_min"] <= a["eta_min"] <= a["p90_min"] and a["eta_min"] <= 60
-            assert a["text"] == f"about {a['eta_min']} min ({a['p10_min']}-{a['p90_min']})"
+            if a["p90_min"] <= 1:
+                assert (a["eta_min"], a["p10_min"], a["p90_min"], a["text"]) == (0, 0, 1, "arriving now")
+            else:
+                assert a["text"] == f"about {a['eta_min']} min ({a['p10_min']}-{a['p90_min']})"
         n += len(arr)
     assert n > 0
 

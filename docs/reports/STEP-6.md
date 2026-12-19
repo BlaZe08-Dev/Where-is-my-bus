@@ -74,3 +74,17 @@ GATE: PASS
 - `/api/backtest`: hold-out 2026-12-18, pooled n 9,651, coverage 0.739, MAE 55.3 s vs baseline 113.7 s. Verdict:
   "…contained the real arrival 74% of the time (target 80%). Our central estimate was 51% closer than a simple
   distance-over-speed guess."
+
+## Step 6b: arriving-now and route fallback
+
+- `EtaResult`: when `ceil(p90/60) ≤ 1` it reports `eta_min 0, p10_min 0, p90_min 1`, text "arriving now".
+  `EtaModel.predict` treats a bus as past the stop once `dist_m ≥ stop.dist_m − PASSED_STOP_M` (new config, 30 m).
+  The API pre-filter uses the same margin. Both live in the shared ETA code, so the back-test uses them too.
+- Docs: API.md (stop ETA + nearby sections), **METHODOLOGY §5 steps 1 and 7** (also edited, because that is the
+  ETA spec and would otherwise contradict the code), and BUILD_PLAN step 8 (route_id lookup from gtfs_trips for
+  pings with only a trip_id; count pings with neither in `n_missing_trip`; fixture test).
+- Tests: `test_arriving_now` and two boundary cases in `test_passed_stop_is_none` (1471 m → passed, 1469 m → not, stop
+  at 1500 m). The random-state property test now keeps buses ≥ 31 m before the stop. The API test accepts the
+  arriving-now form.
+- Gate: `66 passed`, `GATE: PASS`. Back-test re-run: n 9,651, coverage 0.739, MAE 55.3 s / baseline 113.7 s (unchanged).
+  Live scan of every stop: 637 arrivals, 34 "arriving now", no "about 0 min (0-0)" left, invariant holds for all.

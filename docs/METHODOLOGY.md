@@ -135,7 +135,8 @@ Methodology page.
 Inputs: route, the vehicle's latest trip ping (`ping_ts`, `dist_m`), target stop *S*,
 `now`, and optionally `exclude_date` (for back-testing).
 
-1. If `dist_m ≥ s_S`, the bus has passed, so it is not an upcoming arrival.
+1. If `dist_m ≥ s_S − PASSED_STOP_M` [30 m], the bus has passed (a bus at the stop counts as past it),
+   so it is not an upcoming arrival.
 2. Find the current segment *j*: `s_j ≤ dist_m < s_{j+1}`. Remaining fraction
    `f = (s_{j+1} − dist_m) / (s_{j+1} − s_j)`.
 3. For each segment *j … S−1*, choose a pool of travel-time samples (excluding
@@ -157,7 +158,8 @@ Inputs: route, the vehicle's latest trip ping (`ping_ts`, `dist_m`), target stop
    - otherwise **medium**.
    For **low**, widen: `p10 −= 0.25·(p50 − p10)`, `p90 += 0.25·(p90 − p50)`.
 7. Display: `eta_min = round(p50/60)`, `p10_min = floor(p10/60)`, `p90_min = ceil(p90/60)`.
-   Text: "about 6 min (4–9)".
+   Text: "about 6 min (4–9)". **Arriving now:** if `p90_min ≤ 1`, show `eta_min = 0`, `p10_min = 0`,
+   `p90_min = 1` and the text "arriving now".
 
 **Estimating ρ** (once per `EtaModel.load`, training data only, so `exclude_date` is left out):
 rank each `segment_obs` travel time within its segment-hour pool (percentile rank); join each

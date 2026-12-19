@@ -223,7 +223,7 @@ def stop_eta(conn, stop_id: str, eta_model, now: int | None = None) -> dict | No
         dist, off = geo.project(lines[rid], *geo.to_xy(g.lat.to_numpy(), g.lon.to_numpy()))
         g = g.assign(dist=dist)[off <= settings.OFFROUTE_M]
         for _, seq, stop_d, short, ri in (a for a in at if a[0] == rid):
-            for v in g[g.dist < stop_d].itertuples():
+            for v in g[g.dist < stop_d - settings.PASSED_STOP_M].itertuples():
                 with _eta_lock:
                     res = eta_model.predict(rid, int(v.ping_ts), float(v.dist), int(seq), now, ri)
                 if res is None or res.p50_s > 3600:

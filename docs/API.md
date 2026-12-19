@@ -140,7 +140,8 @@ Stops within `radius_m` metres of the point, nearest first, at most 15. `radius_
 ```
 `next` holds at most 2 upcoming arrivals per stop, built from the same `EtaModel` and filters
 as `/api/stops/{stop_id}/eta` (the first 2 of its `arrivals`); it may be empty. `distance_m`
-is a whole number. Coordinates outside `CITY_BBOX` (including invalid lat/lon) return
+is a whole number. "Arriving now" buses appear here as `eta_min 0, p10_min 0, p90_min 1`, like in
+`/api/stops/{stop_id}/eta`. Coordinates outside `CITY_BBOX` (including invalid lat/lon) return
 `200` with `"stops": []`, not an error; `center` echoes the request.
 
 ## GET /api/stops/{stop_id}/eta
@@ -161,8 +162,10 @@ is a whole number. Coordinates outside `CITY_BBOX` (including invalid lat/lon) r
   ]
 }
 ```
-Upcoming buses only (vehicle not yet past the stop), sorted by `eta_min`, at most 8,
-and only those with `p50 ≤ 60 min`. The invariant `p10_min ≤ eta_min ≤ p90_min` always holds.
+Upcoming buses only, sorted by `eta_min`, at most 8, and only those with `p50 ≤ 60 min`. A bus counts as
+past the stop once its `dist_m ≥ stop.dist_m − 30 m` (`PASSED_STOP_M`), so a bus standing at the stop is
+not listed. **Arriving now:** when `p90_min ≤ 1`, the arrival is sent as `eta_min 0, p10_min 0, p90_min 1`
+with `"text": "arriving now"`. The invariant `p10_min ≤ eta_min ≤ p90_min` always holds.
 
 ## GET /api/feed/health
 
