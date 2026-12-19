@@ -7,12 +7,14 @@ setWorkerUrl(workerUrl);
 export const BASEMAP: StyleSpecification = {
   version: 8,
   sources: {
-    carto: {
+    osm: {
       type: "raster",
-      tiles: ["https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"],
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
       tileSize: 256,
-      attribution: "© OpenStreetMap © CARTO",
+      maxzoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
     },
   },
-  layers: [{ id: "carto", type: "raster", source: "carto" }],
+  // Tiles that fail to load just leave the plain page background; MapLibre only logs to the console.
+  layers: [{ id: "osm", type: "raster", source: "osm" }],
 };

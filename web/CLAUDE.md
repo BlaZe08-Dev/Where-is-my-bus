@@ -11,6 +11,7 @@
 - Show a yellow **Simulated data** banner whenever `/api/meta` says `data_mode: "simulated"`.
 - Colours for reliability: ≥80 green `#1a7f37`, 60–79 amber `#b26a00`, <60 red `#c62828`.
   Never use colour alone; also show the number and a word (Good/Fair/Poor).
-- Map: MapLibre with the CARTO Positron raster basemap and attribution. No API keys.
+- Map: MapLibre with OpenStreetMap standard raster tiles (`tile.openstreetmap.org`, maxzoom 19) and the linked
+  "© OpenStreetMap contributors" attribution. No API keys. Failed tiles leave the plain background, no error.
 - Plain TypeScript + CSS modules or one `styles.css`. No UI kit, no Tailwind.
 - `npm run typecheck` must pass (it is part of `make gate`).

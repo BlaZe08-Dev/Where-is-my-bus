@@ -32,8 +32,9 @@ Vite + React + TypeScript. Routes (react-router-dom):
 ### Route detail (`/routes/:routeId`)
 - Header: name, `ScoreBadge`, sample size.
 - `summary_text` as a bulleted plain-language list.
-- `RouteMap`: MapLibre, CARTO Positron raster tiles
-  (`https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png`, attribution "© OpenStreetMap © CARTO").
+- `RouteMap`: MapLibre, OpenStreetMap standard raster tiles
+  (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, maxzoom 19, attribution "© OpenStreetMap contributors"
+  linked to https://www.openstreetmap.org/copyright). If tiles fail to load, the plain background stays; no error shown.
   Shape line, stop dots (click → stop ETA), vehicles as circles with a tooltip showing the ping age.
   Fit bounds to the shape.
 - `HourlyHeatmap`: a 16-column (06–21) grid, rows weekday/weekend, cells coloured by index,

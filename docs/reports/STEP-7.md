@@ -38,6 +38,7 @@
   `a.` subdomain and the `rastertiles/` path, with or without a Referer; checked with curl on 2026-12-19). The
   route line, stops, buses and attribution draw on top of it. FRONTEND.md / web/CLAUDE.md mandate CARTO with no API
   key, so I didn't switch providers. **Needs a decision** (e.g. an OSM-tiles fallback, or a CARTO key).
+  *Resolved after step 7 ("web: OSM base map"): switched to OpenStreetMap standard tiles; docs updated.*
 - Single JS chunk 1.8 MB (MapLibre + Recharts). Vite warns; no code-splitting done.
 - Visual checks used headless Chromium (SwiftShader WebGL) driven over DevTools. Geolocation is denied there, so
   "Near me" was tested on the denied path only. Tooltips (hover) weren't exercised.
