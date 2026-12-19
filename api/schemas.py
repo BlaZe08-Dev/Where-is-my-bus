@@ -19,6 +19,7 @@ class Meta(BaseModel):
     holdout_date: str | None
     n_routes: int
     built_at: str | None
+    map_center: list[float]                 # [lat, lon]
 
 
 class RouteScore(BaseModel):
@@ -132,6 +133,34 @@ class StopEta(BaseModel):
     stop_name: str
     generated_at: str
     arrivals: list[Arrival]
+
+
+class NearbyArrival(BaseModel):
+    route_short_name: str
+    eta_min: int
+    p10_min: int
+    p90_min: int
+    confidence: ConfidenceT
+
+
+class NearbyStop(BaseModel):
+    stop_id: str
+    name: str
+    lat: float
+    lon: float
+    distance_m: int
+    routes: list[str]
+    next: list[NearbyArrival]
+
+
+class LatLon(BaseModel):
+    lat: float
+    lon: float
+
+
+class NearbyStops(BaseModel):
+    center: LatLon
+    stops: list[NearbyStop]
 
 
 class HealthCheck(BaseModel):

@@ -1,16 +1,27 @@
 """FastAPI app. Thin: routing, caching, CORS. SQL in queries.py, models in schemas.py. Contract: docs/API.md.
 
-Step 1 ships /api/health and /api/meta; step 6 adds the rest.
 """
 from __future__ import annotations
 
+from typing import Literal
+
 import psycopg
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from api import queries
-from api.deps import get_conn
-from api.schemas import Meta
+from api.deps import cache, get_conn, get_eta_model
+from api.schemas import (
+    Backtest,
+    FeedHealth,
+    Meta,
+    NearbyStops,
+    RouteDetail,
+    RouteHourly,
+    RoutesResponse,
+    StopEta,
+    StopSearch,
+)
 
 app = FastAPI(title="BusTruth API", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["GET"], allow_headers=["*"])
@@ -26,11 +37,64 @@ def meta(conn: psycopg.Connection = Depends(get_conn)) -> dict:
     return queries.meta(conn)
 
 
-# step 6:
-# GET /api/routes                      -> RoutesResponse
-# GET /api/routes/{route_id}           -> RouteDetail
-# GET /api/routes/{route_id}/hourly    -> RouteHourly
-# GET /api/stops?q=                    -> StopSearch
-# GET /api/stops/{stop_id}/eta         -> StopEta
-# GET /api/feed/health                 -> FeedHealth
-# GET /api/backtest                    -> Backtest
+def _cached(key: str, fn):
+    """30 s TTL for heavy reads (api/CLAUDE.md). None (not found) is not cached."""
+    hit = cache.get(key)
+    if hit is None:
+        hit = fn()
+        if hit is not None:
+            cache.set(key, hit)
+    return hit
+
+
+def _found(value, what: str):
+    if value is None:
+        raise HTTPException(404, f"{what} not found")
+    return value
+
+
+@app.get("/api/routes", response_model=RoutesResponse)
+def routes(sort: Literal["reliability_index", "ewt_s", "ghost_rate", "route_id"] = "reliability_index",
+           order: Literal["asc", "desc"] = "asc", min_samples: int = Query(0, ge=0),
+           conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    return _cached(f"routes:{sort}:{order}:{min_samples}", lambda: queries.routes(conn, sort, order, min_samples))
+
+
+@app.get("/api/routes/{route_id}", response_model=RouteDetail)
+def route_detail(route_id: str, conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    return _found(_cached(f"route:{route_id}", lambda: queries.route_detail(conn, route_id)), "route")
+
+
+@app.get("/api/routes/{route_id}/hourly", response_model=RouteHourly)
+def route_hourly(route_id: str, conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    return _found(_cached(f"hourly:{route_id}", lambda: queries.route_hourly(conn, route_id)), "route")
+
+
+@app.get("/api/stops", response_model=StopSearch)
+def search_stops(q: str = Query(..., min_length=1, max_length=100),
+                 conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    return queries.search_stops(conn, q.strip())
+
+
+@app.get("/api/stops/nearby", response_model=NearbyStops)
+def nearby_stops(lat: float, lon: float, radius_m: int = Query(800, ge=1, le=3000),
+                 conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    return queries.nearby_stops(conn, lat, lon, radius_m, get_eta_model(conn))
+
+
+@app.get("/api/stops/{stop_id}/eta", response_model=StopEta)
+def stop_eta(stop_id: str, conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    return _found(queries.stop_eta(conn, stop_id, get_eta_model(conn)), "stop")
+
+
+@app.get("/api/feed/health", response_model=FeedHealth)
+def feed_health(conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    return _cached("feed_health", lambda: queries.feed_health(conn))
+
+
+@app.get("/api/backtest", response_model=Backtest)
+def backtest(conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    res = _cached("backtest", lambda: queries.backtest(conn))
+    if res is None:
+        raise HTTPException(404, "backtest not run")
+    return res

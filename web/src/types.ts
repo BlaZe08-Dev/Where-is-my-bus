@@ -13,6 +13,7 @@ export interface Meta {
   holdout_date: string | null;
   n_routes: number;
   built_at: string | null;
+  map_center: [number, number]; // [lat, lon]
 }
 
 export interface RouteScore {
@@ -87,6 +88,13 @@ export interface Arrival {
 export interface StopEta { stop_id: string; stop_name: string; generated_at: string; arrivals: Arrival[]; }
 
 export type HealthKey = "freshness" | "duplicate_ratio" | "ping_gap_p90" | "missing_trip_rate" | "stale_share" | "invalid_share";
+
+export interface NearbyArrival { route_short_name: string; eta_min: number; p10_min: number; p90_min: number; confidence: Confidence; }
+export interface NearbyStop {
+  stop_id: string; name: string; lat: number; lon: number;
+  distance_m: number; routes: string[]; next: NearbyArrival[];
+}
+export interface NearbyStops { center: { lat: number; lon: number }; stops: NearbyStop[]; }
 
 export interface HealthCheck {
   key: HealthKey;

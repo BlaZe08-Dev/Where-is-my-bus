@@ -1,6 +1,7 @@
 """DB pool and the shared, cached EtaModel (DECISIONS D12)."""
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Iterator
 
@@ -44,6 +45,22 @@ class TTLCache:
 cache = TTLCache()
 
 
+_model = None
+_model_built_at: str | None = None
+_model_checked = 0.0
+_model_lock = threading.Lock()
+
+
 def get_eta_model(conn: psycopg.Connection):
-    """Load worker.eta.EtaModel once; reload when meta.built_at changes (checked at most every 60 s). Step 6."""
-    raise NotImplementedError("step 6")
+    """Load worker.eta.EtaModel once; reload when meta.built_at changes (checked at most every 60 s)."""
+    global _model, _model_built_at, _model_checked
+    from worker.db import get_meta
+    from worker.eta import EtaModel
+
+    with _model_lock:
+        if _model is None or time.time() - _model_checked >= 60:
+            _model_checked = time.time()
+            built = get_meta(conn, "built_at")
+            if _model is None or built != _model_built_at:
+                _model, _model_built_at = EtaModel.load(conn), built
+        return _model

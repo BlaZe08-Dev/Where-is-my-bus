@@ -10,7 +10,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 3 Static loader, poller (dedupe, drop logging), 7-day backfill
 - [x] 4 Processor: passages, EWT, ghost rate, ping gaps, reliability index, segment times
 - [x] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
-- [ ] 6 FastAPI endpoints per docs/API.md
+- [x] 6 FastAPI endpoints per docs/API.md
 - [ ] 7 Frontend: scorecards, route detail, stop ETA, feed health, methodology
 - [ ] 8 Live OTD switch + simulated/live labelling
 
@@ -35,6 +35,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 | routes scored | 12 (good avg 94.2, poor avg 83.2; process 34.7 s) | 4 |
 | back-test pooled coverage | v1 0.682 → v2 0.739 (copula ρ 0.165; n 9,651, hold-out 2026-12-18) | 5, 5b |
 | back-test pooled MAE (s) / baseline MAE (s) | v1 55.4 / 113.7 → v2 55.3 / 113.7 | 5, 5b |
+| `/api/stops/{id}/eta` warm latency | 7–8 ms (S0612, 5 arrivals) | 6 |
 
 ## Notes
 
@@ -46,3 +47,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - Sim tuning 2 (2026-12-19): poor 3–5 blackouts/day of 45–90 min + 40% bunching at +0.8×hw; fair 1 blackout/day of 20–40 min + 15% bunching at +0.6×hw. Index avg good 94.1 / fair 85.7 / poor 65.0 (target ~met). METHODOLOGY §3 gets the ping-gap-p90 polling note. Gate PASS. No further tuning rounds.
 - Step 5 (2026-12-19): EtaModel (resampling, fallback 0/1/2, confidence) + hold-out back-test. Pooled n 9,651, coverage 0.682 (< 0.70: ranges too narrow, as METHODOLOGY §5 predicts), MAE 55 s vs baseline 114 s. Back-test runs at start-up + 03:00 IST. Gate PASS.
 - Step 5b (2026-12-19): Gaussian-copula segment draws (D13), ρ = 0.165 from training days; back-test route index excludes the hold-out day. Pooled coverage 0.683 → 0.739, MAE unchanged. Gate PASS.
+- Step 6 (2026-12-19): all 9 API.md endpoints from real tables, 30 s cache, map_center + nearby types. ETA 7–8 ms warm. Live vehicle state is the latest raw ping snapped on the fly (no trip_pings top-up); API tests use two_days (see STEP-6.md). Gate PASS.
