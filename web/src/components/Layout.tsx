@@ -31,7 +31,7 @@ export default function Layout() {
       <SimBanner meta={meta} />
       {metaError && <div className="error-box">Could not reach the API: {metaError}</div>}
       <main>
-        <Outlet />
+        <Outlet context={meta} />
       </main>
       <footer>
         Data: {meta?.data_mode === "live" ? "Delhi OTD live feed" : "synthetic network, seed 42"} ·{" "}
