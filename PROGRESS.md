@@ -12,7 +12,7 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - [x] 5 ETA ranges + back-test (MAE, coverage, naive baseline)
 - [x] 6 FastAPI endpoints per docs/API.md
 - [x] 7 Frontend: scorecards, route detail, stop ETA, feed health, methodology
-- [ ] 8 Live OTD switch + simulated/live labelling
+- [x] 8 Live OTD switch + simulated/live labelling
 
 ## Acceptance criteria (docs/TESTING.md §1)
 
@@ -51,3 +51,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - Step 6 (2026-12-19): all 9 API.md endpoints from real tables, 30 s cache, map_center + nearby types. ETA 7–8 ms warm. Live vehicle state is the latest raw ping snapped on the fly (no trip_pings top-up); API tests use two_days (see STEP-6.md). Gate PASS.
 - Step 6b (2026-12-19): "arriving now" when p90_min ≤ 1; bus within 30 m of a stop counts as past (PASSED_STOP_M). METHODOLOGY §5 + API.md updated; BUILD_PLAN step 8 gets the trip_id→route_id fallback. Back-test unchanged. Gate PASS.
 - Step 7 (2026-12-19): 5 pages on the real API, checked at 375/1280 px in headless Chromium. MapLibre v6 worker fixed via setWorkerUrl; no-WebGL fallback. CARTO tiles now return "API KEY REQUIRED" placeholders: needs a decision (see STEP-7.md). No mocks (API exists). Gate PASS.
+- Step 8 (2026-12-19): live branch (refuses without OTD_KEY or on a sim DB), trip_id→route_id at ingest, DataModeBanner + route Source line. Tested with a stub OTD server; no real key. Acceptance 1 (24 h soak) and 10 (fresh clone) still open (see STEP-8.md). Gate PASS.

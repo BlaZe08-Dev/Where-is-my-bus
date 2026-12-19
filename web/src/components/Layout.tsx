@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { getMeta } from "../api";
 import type { Meta } from "../types";
-import SimBanner from "./SimBanner";
+import DataModeBanner from "./DataModeBanner";
 
 const LINKS = [
   ["/", "Routes"],
@@ -28,7 +28,7 @@ export default function Layout() {
           ))}
         </nav>
       </header>
-      <SimBanner meta={meta} />
+      <DataModeBanner meta={meta} />
       {metaError && <div className="error-box">Could not reach the API: {metaError}</div>}
       <main>
         <Outlet context={meta} />

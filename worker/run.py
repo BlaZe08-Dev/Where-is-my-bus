@@ -15,7 +15,7 @@ import psycopg
 
 from worker import backtest, poller, processor, simulate, static_loader
 from worker.config import settings
-from worker.db import connect, init_schema
+from worker.db import connect, get_meta, init_schema, set_meta
 from worker.feed_source import HttpFeedSource
 from worker.timeutil import service_date, ts_at
 
@@ -49,10 +49,46 @@ def fetch_static_zip(url: str, dest: Path, timeout_s: int = 120) -> Path:
             time.sleep(2)
 
 
+def check_mode(conn: psycopg.Connection) -> None:
+    """Sim and live rows never share a database (CLAUDE.md hard rule 5)."""
+    stored = get_meta(conn, "data_mode")
+    if stored and stored != settings.DATA_MODE:
+        raise SystemExit(f"database holds {stored} data but DATA_MODE={settings.DATA_MODE}: "
+                         f"run `make reset` (or `make reset-live`) first")
+
+
+def live_feed_source(cfg=settings) -> HttpFeedSource:
+    """The OTD VehiclePositions source. Refuses to run without a key; never falls back to sim (SIMULATOR §8)."""
+    if not cfg.OTD_KEY:
+        raise SystemExit("DATA_MODE=live needs OTD_KEY in .env; refusing to start (no fallback to simulated data)")
+    return HttpFeedSource(f"{cfg.OTD_BASE_URL}/api/realtime/VehiclePositions.pb?key={cfg.OTD_KEY}", "otd")
+
+
+def setup_live(conn: psycopg.Connection) -> HttpFeedSource:
+    """Live OTD: static GTFS from OTD_STATIC_GTFS_URL or OTD_STATIC_GTFS_PATH, meta.data_mode=live. SIMULATOR §8."""
+    source = live_feed_source()
+    if settings.OTD_STATIC_GTFS_URL:
+        zip_path = fetch_static_zip(settings.OTD_STATIC_GTFS_URL, Path(settings.DATA_DIR) / "otd_static.zip")
+    elif settings.OTD_STATIC_GTFS_PATH:
+        zip_path = Path(settings.OTD_STATIC_GTFS_PATH)
+    else:
+        raise SystemExit("DATA_MODE=live needs OTD_STATIC_GTFS_URL or OTD_STATIC_GTFS_PATH")
+    log.info("static GTFS loaded: %s", static_loader.load_gtfs(conn, zip_path))
+    today = service_date(int(time.time())).isoformat()
+    for k, v in dict(data_mode="live", city_name="Delhi",
+                     first_service_date=get_meta(conn, "first_service_date", today)).items():
+        set_meta(conn, k, v)
+    conn.commit()
+    return source
+
+
 def setup(conn: psycopg.Connection) -> HttpFeedSource:
-    """Static load + backfill (sim mode). Returns the live feed source. ARCHITECTURE §2."""
+    """Static load (+ backfill in sim mode). Returns the feed source to poll. ARCHITECTURE §2."""
+    check_mode(conn)
+    if settings.DATA_MODE == "live":
+        return setup_live(conn)
     if settings.DATA_MODE != "simulated":
-        raise SystemExit("live mode arrives in step 8; set DATA_MODE=simulated")
+        raise SystemExit(f"unknown DATA_MODE={settings.DATA_MODE!r}; use simulated or live")
     zip_path = fetch_static_zip(f"{settings.SIM_URL}/gtfs/static.zip", Path(settings.DATA_DIR) / "gtfs_static.zip")
     log.info("static GTFS loaded: %s", static_loader.load_gtfs(conn, zip_path))
     with conn.cursor() as cur:

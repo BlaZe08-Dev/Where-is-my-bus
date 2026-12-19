@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext, useParams } from "react-router-dom";
 import { getRoute, getRouteHourly, useApi } from "../api";
 import HeadwayHistogram from "../components/HeadwayHistogram";
 import HourlyHeatmap from "../components/HourlyHeatmap";
@@ -7,9 +7,11 @@ import ScoreBadge from "../components/ScoreBadge";
 import { EmptyState, ErrorBox, Loading } from "../components/States";
 import Updated from "../components/Updated";
 import { num } from "../format";
+import type { Meta } from "../types";
 
 export default function RouteDetail() {
   const { routeId = "" } = useParams();
+  const meta = useOutletContext<Meta | null>();
   const d = useApi(async () => ({ detail: await getRoute(routeId), at: new Date() }), [routeId], 30_000);
   const h = useApi(() => getRouteHourly(routeId), [routeId]);
 
@@ -34,6 +36,9 @@ export default function RouteDetail() {
           ? `${detail.vehicles.length} buses seen in the last 5 min · newest ping ${newest} s ago · `
           : "No buses seen on this route in the last 5 min · "}
         <Updated at={at} /> · tap a stop for arrival times
+      </p>
+      <p className="muted small">
+        Source: {meta?.data_mode === "live" ? "Delhi OTD live feed" : "simulated feed (synthetic network)"}
       </p>
       <RouteMap detail={detail} />
 

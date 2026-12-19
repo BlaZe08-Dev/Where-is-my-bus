@@ -12,10 +12,10 @@ Vite + React + TypeScript. Routes (react-router-dom):
 
 ## Layout
 
-- `components/Layout.tsx`: top bar (logo "BusTruth", nav links), `SimBanner`, content,
+- `components/Layout.tsx`: top bar (logo "BusTruth", nav links), `DataModeBanner`, content,
   footer ("Data: synthetic network, seed 42 · Methodology").
-- `components/SimBanner.tsx` (renamed `DataModeBanner` in step 8, which adds the green live variant): yellow strip, "Simulated data. Numbers show how BusTruth
-  works, not how Delhi's buses perform." Shown when `meta.data_mode === "simulated"`.
+- `components/DataModeBanner.tsx` (was `SimBanner` until step 8): green "Live data from Delhi OTD." when `meta.data_mode === "live"`, otherwise a yellow strip, "Simulated data. Numbers show how BusTruth
+  works, not how Delhi's buses perform."
 - `components/Updated.tsx`: "Updated 21:26:00" from `generated_at`; it refetches every 30 s
   on live views (Route detail vehicles, Stop ETA).
 
@@ -75,7 +75,7 @@ Vite + React + TypeScript. Routes (react-router-dom):
 ## Components
 
 `ScoreBadge`, `ConfidencePill`, `RangeBar`, `HealthCard`, `RouteMap`, `NearbyMap`, `HourlyHeatmap`,
-`HeadwayHistogram`, `Updated`, `SimBanner`, `Layout`, `Loading`, `ErrorBox`, `EmptyState`.
+`HeadwayHistogram`, `Updated`, `DataModeBanner`, `Layout`, `Loading`, `ErrorBox`, `EmptyState`.
 
 ## Copy rules (also used by the API's `summary_text`)
 

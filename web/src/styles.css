@@ -6,7 +6,8 @@ a { color: #0b5cad; }
 .topbar a { text-decoration: none; }
 .topbar a.active { font-weight: 600; text-decoration: underline; }
 .logo { font-weight: 700; font-size: 1.2rem; color: #1f2328 !important; }
-.sim-banner { background: #fff3bf; border-bottom: 1px solid #e0c200; padding: 0.5rem 1rem; }
+.mode-banner { background: #fff3bf; border-bottom: 1px solid #e0c200; padding: 0.5rem 1rem; }
+.mode-banner.live { background: #e3f6e8; border-bottom-color: #2e7d32; }
 .error-box { background: #fdecea; color: #c62828; padding: 0.5rem 1rem; }
 main { padding: 1rem; max-width: 1100px; margin: 0 auto; min-width: 0; }
 footer { padding: 1rem; color: #666; font-size: 0.9rem; text-align: center; }

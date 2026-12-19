@@ -85,7 +85,7 @@ _FETCH_COLS = ("fetched_at", "feed_ts", "n_entities", "is_duplicate", "http_stat
 def ingest_fetch(conn: psycopg.Connection, source: FeedSource, state: PollerState, at_ts: int | None = None) -> dict:
     """One fetch -> exactly one feed_fetches row (even on failure). Duplicate header ts -> is_duplicate, no pings.
     Pings go through a temp table + COPY, then INSERT ... ON CONFLICT (vehicle_id, ping_ts) DO NOTHING;
-    n_dup_ping = staged - inserted. Commits. Returns the feed_fetches row as a dict."""
+    n_dup_ping = staged - inserted. A ping with trip_id but no route_id takes route_id from gtfs_trips. Commits. Returns the feed_fetches row as a dict."""
     r = source.fetch(at_ts)
     row = dict(fetched_at=r.fetched_at, feed_ts=None, n_entities=0, is_duplicate=False, http_status=r.http_status,
                latency_ms=r.latency_ms, source=r.source, n_kept=0, n_stale=0, n_invalid=0, n_dup_ping=0,
@@ -113,9 +113,10 @@ def ingest_fetch(conn: psycopg.Connection, source: FeedSource, state: PollerStat
                                 for k in c.kept))
             cur.execute("""
                 INSERT INTO raw_pings (feed_ts, ping_ts, vehicle_id, trip_id, route_id, lat, lon, geom)
-                SELECT to_timestamp(feed_ts), to_timestamp(ping_ts), vehicle_id, trip_id, route_id, lat, lon,
-                       ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography
-                FROM stage_pings
+                SELECT to_timestamp(s.feed_ts), to_timestamp(s.ping_ts), s.vehicle_id, s.trip_id,
+                       COALESCE(s.route_id, t.route_id), s.lat, s.lon,
+                       ST_SetSRID(ST_MakePoint(s.lon, s.lat), 4326)::geography
+                FROM stage_pings s LEFT JOIN gtfs_trips t ON s.route_id IS NULL AND t.trip_id = s.trip_id
                 ON CONFLICT (vehicle_id, ping_ts) DO NOTHING""")
             row.update(n_kept=len(c.kept), n_stale=c.n_stale, n_invalid=c.n_invalid,
                        n_dup_ping=staged - cur.rowcount, n_missing_trip=c.n_missing_trip)

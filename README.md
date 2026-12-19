@@ -44,6 +44,9 @@ Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 3. `make reset-live`. This wipes the simulated database first, because sim and live data never mix.
 
 The UI switches its banner from "Simulated data" to "Live data from Delhi OTD".
+If `DATA_MODE=live` but `OTD_KEY` is empty, or the database still holds simulated rows, the worker
+prints why and refuses to start. It never falls back to simulated data. To go back to simulation, set
+`DATA_MODE=simulated` and run `make reset && make up`.
 Read the OTD terms and conditions before publishing anything. BusTruth never republishes the raw feed.
 
 ## Development
