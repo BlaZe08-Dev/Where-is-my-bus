@@ -37,9 +37,10 @@ def run_backtest(conn: psycopg.Connection) -> dict:
                EXTRACT(EPOCH FROM p.passed_at)::bigint AS passed_ts, s.reliability_index
         FROM stop_passages p
         JOIN route_stops rs ON rs.route_id = p.route_id AND rs.stop_sequence = p.stop_sequence
-        LEFT JOIN route_summary s ON s.route_id = p.route_id
-        WHERE p.service_date = %s AND p.stop_sequence > 1
-        ORDER BY p.trip_id, p.stop_sequence, p.passed_at""", (holdout,))
+        LEFT JOIN (SELECT route_id, avg(reliability_index) AS reliability_index FROM route_metrics
+                   WHERE service_date <> %(d)s GROUP BY route_id) s ON s.route_id = p.route_id
+        WHERE p.service_date = %(d)s AND p.stop_sequence > 1
+        ORDER BY p.trip_id, p.stop_sequence, p.passed_at""", {"d": holdout})
     rng = np.random.default_rng([settings.SIM_SEED, int(holdout.strftime("%Y%m%d"))])
     if len(arr) > settings.BACKTEST_MAX_ARRIVALS:
         arr = arr.iloc[np.sort(rng.choice(len(arr), settings.BACKTEST_MAX_ARRIVALS, replace=False))]

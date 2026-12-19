@@ -145,7 +145,10 @@ Inputs: route, the vehicle's latest trip ping (`ping_ts`, `dist_m`), target stop
    - **level 2:** otherwise, route all-day pace × segment length.
    The prediction's `fallback_level` = the max level used.
 4. Draw `ETA_RESAMPLES` [500] samples with the seeded RNG:
-   `total = f·T_j + Σ T_{j+1..S−1}`, drawing each segment independently.
+   `total = f·T_j + Σ T_{j+1..S−1}`, with segments correlated by a Gaussian copula. Per
+   resample draw one `z_trip ~ N(0,1)`; per segment draw `z_seg ~ N(0,1)` and set
+   `z = √ρ·z_trip + √(1−ρ)·z_seg`, `u = Φ(z)`, and `T` = the `u`-quantile of that segment's pool
+   (`np.quantile`; for levels 1–2, the pace quantile × segment length).
 5. `arrival = ping_ts + total`; `eta_s = arrival − now`, clipped at 0.
    Report p10, p50, p90 of `eta_s`.
 6. Confidence:
@@ -156,9 +159,13 @@ Inputs: route, the vehicle's latest trip ping (`ping_ts`, `dist_m`), target stop
 7. Display: `eta_min = round(p50/60)`, `p10_min = floor(p10/60)`, `p90_min = ceil(p90/60)`.
    Text: "about 6 min (4–9)".
 
-Known limitation: independent segment draws ignore traffic correlation along the route,
-which makes ranges too narrow. The back-test measures this (§6). Stretch fix: draw one
-shared quantile per resample.
+**Estimating ρ** (once per `EtaModel.load`, training data only, so `exclude_date` is left out):
+rank each `segment_obs` travel time within its segment-hour pool (percentile rank); join each
+trip instance's segment *k* to its segment *k+1*; for every consecutive segment pair with
+≥ `MIN_SEGMENT_N` trips take the Spearman correlation of the two ranks; ρ = the mean over pairs,
+clipped to [0, 0.9]. ρ is stored on the model and logged. ρ = 0 gives independent draws (v1).
+Never tuned on the hold-out day. Remaining limitation: one shared factor for the whole trip,
+taken from neighbouring segments only.
 
 ## §6 Back-test
 
@@ -170,7 +177,8 @@ shared quantile per resample.
 - **For each horizon** *h* ∈ {5, 10, 15} min: `t = passed_at − 60h`. The vehicle state is
   the latest `trip_pings` row of that trip with `ping_ts ≤ t`. Skip if there is none, if
   `t − ping_ts > 120`, or if it has already passed the stop. Predict with `now = t`.
-  `actual_s = passed_at − t`.
+  `actual_s = passed_at − t`. The route index used for confidence is the mean
+  `route_metrics.reliability_index` over the training days (hold-out excluded).
 - **Baseline:** `remaining_distance / route_avg_speed`, measured from the last ping, where
   `route_avg_speed` = Σ segment length / Σ travel time over the training `segment_obs`.
 - **Report** per horizon and pooled: n, MAE of p50, baseline MAE, **coverage** (share with

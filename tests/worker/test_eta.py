@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from tests.conftest import SIM_DAY
-from worker.eta import EtaModel
+from worker.eta import EtaModel, estimate_rho
 from worker.timeutil import ts_at
 
 # route R: 6 stops, 500 m apart; ping at 08:30 IST on a weekday
@@ -80,3 +81,30 @@ def test_low_confidence_widens():
     assert low.p50_s == pytest.approx(med.p50_s - 100)
     assert low.p10_s == pytest.approx(med.p10_s - 100 - 0.25 * (med.p50_s - med.p10_s))
     assert low.p90_s == pytest.approx(med.p90_s - 100 + 0.25 * (med.p90_s - med.p50_s))
+
+
+def _obs(trip_factor_sd: float, n_trips: int = 200) -> pd.DataFrame:
+    """n_trips trips over segments 1..5 of route R at 08:00; travel = 100 + trip factor + noise."""
+    rng = np.random.default_rng(3)
+    f = rng.normal(0, trip_factor_sd, n_trips)
+    rows = [("R", s, HOUR, DT, 100 + f[t] + rng.normal(0, 10), f"T{t}", SIM_DAY)
+            for t in range(n_trips) for s in range(1, 6)]
+    return pd.DataFrame(rows, columns=["route_id", "from_seq", "hour_of_day", "day_type", "travel_s",
+                                       "trip_id", "service_date"])
+
+
+def test_estimate_rho():
+    # trip factor sd 100 vs noise sd 10: ranks almost identical along the trip -> clipped to 0.9
+    assert estimate_rho(_obs(100.0)) == pytest.approx(0.9)
+    assert estimate_rho(_obs(0.0)) < 0.15      # no trip factor: near zero (clipped at 0 if negative)
+    assert estimate_rho(_obs(0.0).iloc[:0]) == 0.0
+
+
+def test_correlation_widens_range():
+    # same pools and seed; a shared trip factor makes slow segments come together, so p90 - p10 grows
+    m0, m9 = model(seed=5), model(seed=5)
+    m9.rho = 0.9
+    r0 = m0.predict("R", PING, 0.0, 6, PING, 80)
+    r9 = m9.predict("R", PING, 0.0, 6, PING, 80)
+    assert r9.p90_s - r9.p10_s > 1.5 * (r0.p90_s - r0.p10_s)
+    assert 0 <= r9.p10_s <= r9.p50_s <= r9.p90_s

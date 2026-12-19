@@ -24,8 +24,9 @@
   (level 2 has nothing to draw from). §5 only lists "bus has passed".
 - After widening, p10 is clipped at 0. §5 already clips `eta_s` at 0, so a negative p10 would make no sense.
 - If the bus is before the first stop, f is capped at 1 (whole first segment). §5 doesn't cover this case.
-- `route_index` for confidence comes from `route_summary`, which includes the hold-out day. It only affects
-  confidence and widening, never the draws.
+- `route_index` for confidence came from `route_summary`, which includes the hold-out day. Fixed in 5b: the
+  back-test now uses the mean of `route_metrics.reliability_index` without the hold-out day. That is a plain mean of
+  hourly indices, not the route_summary formula.
 - Daily 03:00 run in sim mode: the hold-out stays `meta.holdout_date` (stub docstring). ARCHITECTURE §2 says
   "yesterday", which is the live-mode branch.
 - Confidence thresholds (180/60 s, index 50/75, 0.25) stay inline as METHODOLOGY literals, not in `config.py`.
@@ -65,3 +66,38 @@ New tests: `19 passed in 33.81s` (test_eta.py 17, test_backtest.py 2).
 
 Fallback levels: 0 → 7,045, 1 → 2,606, 2 → 0. The worker's start-up run logged `backtest done` at coverage 0.683
 (segment_obs had picked up a few more live pings). Done when: pooled n > 1000 ✓, coverage in 0.5–0.95 ✓.
+
+## Step 5b: correlated segment draws (D13)
+
+Note: these numbers come from a later DB state than the table above. The worker reprocesses every 10 min, so
+training data includes more of today's pings. The v1 row below is the worker's latest v1 run, captured just
+before the change.
+
+**v1 (independent draws)**: `backtest_summary` as of the v1 code, hold-out 2026-12-18:
+
+| horizon_min | n | MAE p50 (s) | baseline MAE (s) | coverage | median width (s) |
+|---|---|---|---|---|---|
+| 0 (pooled) | 9651 | 55.4 | 113.7 | 0.683 | 132.1 |
+| 5 | 3632 | 34.5 | 64.1 | 0.739 | 95.5 |
+| 10 | 3211 | 56.8 | 117.8 | 0.680 | 137.0 |
+| 15 | 2808 | 80.9 | 173.2 | 0.612 | 170.2 |
+
+**v2 (Gaussian copula, ρ estimated from training days = 0.165)**, plus the route-index leak fix:
+
+| horizon_min | n | MAE p50 (s) | baseline MAE (s) | coverage | median width (s) |
+|---|---|---|---|---|---|
+| 0 (pooled) | 9651 | 55.3 | 113.7 | 0.739 | 149.7 |
+| 5 | 3632 | 34.5 | 64.1 | 0.757 | 98.4 |
+| 10 | 3211 | 56.7 | 117.8 | 0.741 | 156.3 |
+| 15 | 2808 | 80.6 | 173.3 | 0.714 | 208.9 |
+
+Coverage improves at every horizon and MAE is unchanged, so v2 stays. I ran it once with ρ forced to 0, which
+keeps the leak fix and the quantile draws: pooled coverage 0.656, MAE 55.4 s, width 125.4 s. So the copula
+accounts for the gain (+0.083). The leak fix on its own lowers coverage slightly, because fewer routes fall
+below index 50 and get widened. Pooled coverage is still under the 80% target but now above the 70% "too narrow"
+line. No tuning was done on the hold-out day.
+
+Changes: `worker/eta.py` (`estimate_rho`, `phi` from a precomputed `math.erf` grid because scipy is not in the
+stack, `EtaModel.rho`, quantile draws), `worker/backtest.py` (route index from `route_metrics` without the
+hold-out day), METHODOLOGY §5–6, DECISIONS D7 → D13, and 2 new tests (`test_estimate_rho`,
+`test_correlation_widens_range`).

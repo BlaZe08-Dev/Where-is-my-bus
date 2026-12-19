@@ -30,7 +30,7 @@ would measure the timetable's error, not the buses'.
 The brief rules out ML. Resampling gives a distribution directly; percentiles give the range.
 Fallback order: segment-hour → route pace for that hour → route all-day pace.
 
-### D7: Independent segment draws in v1
+### D7: Independent segment draws in v1 (superseded by D13)
 Simple and fast, but known to under-cover, because real delays are correlated along a trip
 (the simulator deliberately has a trip-level factor). The back-test exposes it; the fix
 (one shared quantile per resample) is a stretch task.
@@ -57,3 +57,9 @@ route keeps shape projection unambiguous.
 ### D12: The API imports the worker's ETA code
 `/api/stops/{id}/eta` and `backtest.py` call the same `EtaModel.predict`, so the published
 accuracy is the accuracy of what riders see.
+
+### D13: Correlated segment draws with a Gaussian copula
+Replaces D7. Each resample shares one trip factor across segments (METHODOLOGY §5 step 4), and
+ρ is estimated from training data as the mean Spearman correlation of consecutive segment ranks.
+On the 7-day sim (hold-out 2026-12-18): ρ = 0.165, pooled coverage 0.683 → 0.739, MAE 55.4 → 55.3 s
+(STEP-5.md, "v2"). Still below the 80% target; no further tuning on the hold-out day.
