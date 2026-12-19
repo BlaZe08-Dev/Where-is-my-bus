@@ -74,6 +74,8 @@ If `d[i] == d[i-1]`, use `t[i-1]`.
 | Bunching share | share of observed headways < 0.5 × the scheduled headway for that hour | route |
 | Missing passage rate | `passage_gaps` / (`stop_passages` + `passage_gaps`) | route |
 
+**Ping gap p90:** with 30 s polling, p90 mostly reflects the polling interval; long silences show up in passage_gaps and the missing passage rate instead.
+
 **Feed Health page = freshness, duplicate ratio, ping gap p90, missing trip ID rate**
 (the four required checks), plus stale and invalid share.
 

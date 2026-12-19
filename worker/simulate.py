@@ -29,10 +29,10 @@ from worker.timeutil import gtfs_time_to_s, hhmm_to_s, hour_of_day_np, service_d
 PROFILES = {  # SIMULATOR.md §2: round-robin good, fair, poor. blackouts: (count range, daily chance, minutes)
     "good": dict(dispatch_sigma_s=30, bunch_share=0.0, bunch_shift=0.0, cancel_share=0.0,
                  blackouts=((0, 0), 0.0, (0, 0)), ping_gap_chance=0.03, speed_kmh=(20, 22)),
-    "fair": dict(dispatch_sigma_s=120, bunch_share=0.05, bunch_shift=0.5, cancel_share=0.03,
-                 blackouts=((1, 1), 0.5, (20, 40)), ping_gap_chance=0.08, speed_kmh=(16, 19)),
-    "poor": dict(dispatch_sigma_s=300, bunch_share=0.25, bunch_shift=0.7, cancel_share=0.06,
-                 blackouts=((1, 2), 1.0, (30, 75)), ping_gap_chance=0.35, speed_kmh=(13, 16)),
+    "fair": dict(dispatch_sigma_s=120, bunch_share=0.15, bunch_shift=0.6, cancel_share=0.03,
+                 blackouts=((1, 1), 1.0, (20, 40)), ping_gap_chance=0.08, speed_kmh=(16, 19)),
+    "poor": dict(dispatch_sigma_s=300, bunch_share=0.40, bunch_shift=0.8, cancel_share=0.06,
+                 blackouts=((3, 5), 1.0, (45, 90)), ping_gap_chance=0.35, speed_kmh=(13, 16)),
 }
 HOUR_FACTOR = {**{h: 0.85 for h in (0, 1, 2, 3, 4, 5, 6, 7)}, **{h: 1.45 for h in (8, 9, 10)},
                **{h: 1.10 for h in range(11, 17)}, **{h: 1.55 for h in range(17, 21)},
