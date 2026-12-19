@@ -26,13 +26,13 @@ from worker.config import settings
 from worker.feed_source import FetchResult
 from worker.timeutil import gtfs_time_to_s, hhmm_to_s, hour_of_day_np, service_date, ts_at
 
-PROFILES = {  # SIMULATOR.md §2: round-robin good, fair, poor
-    "good": dict(dispatch_sigma_s=30, bunch_share=0.0, bunch_shift=0.0, cancel_share=0.0, outages=(0, 0),
-                 ping_gap_chance=0.03, speed_kmh=(20, 22)),
-    "fair": dict(dispatch_sigma_s=120, bunch_share=0.05, bunch_shift=0.5, cancel_share=0.03, outages=(0, 0),
-                 ping_gap_chance=0.08, speed_kmh=(16, 19)),
-    "poor": dict(dispatch_sigma_s=240, bunch_share=0.15, bunch_shift=0.6, cancel_share=0.06, outages=(1, 2),
-                 ping_gap_chance=0.20, speed_kmh=(13, 16)),
+PROFILES = {  # SIMULATOR.md §2: round-robin good, fair, poor. blackouts: (count range, daily chance, minutes)
+    "good": dict(dispatch_sigma_s=30, bunch_share=0.0, bunch_shift=0.0, cancel_share=0.0,
+                 blackouts=((0, 0), 0.0, (0, 0)), ping_gap_chance=0.03, speed_kmh=(20, 22)),
+    "fair": dict(dispatch_sigma_s=120, bunch_share=0.05, bunch_shift=0.5, cancel_share=0.03,
+                 blackouts=((1, 1), 0.5, (20, 40)), ping_gap_chance=0.08, speed_kmh=(16, 19)),
+    "poor": dict(dispatch_sigma_s=300, bunch_share=0.25, bunch_shift=0.7, cancel_share=0.06,
+                 blackouts=((1, 2), 1.0, (30, 75)), ping_gap_chance=0.35, speed_kmh=(13, 16)),
 }
 HOUR_FACTOR = {**{h: 0.85 for h in (0, 1, 2, 3, 4, 5, 6, 7)}, **{h: 1.45 for h in (8, 9, 10)},
                **{h: 1.10 for h in range(11, 17)}, **{h: 1.55 for h in range(17, 21)},
@@ -54,7 +54,6 @@ STALE_SHARE, STALE_BACK_S = 0.01, (180, 600)
 GAP_S = (120, 360)
 MISSING_TRIP_SHARE = 0.04
 INVALID_SHARE = 0.003
-OUTAGE_MIN = (30, 75)
 LATENCY_MS = (80, 400)
 
 LOCALITIES = ("Lajpat Nagar", "Saket", "Karol Bagh", "Rajouri Garden", "Janakpuri", "Dwarka", "Rohini",
@@ -97,8 +96,8 @@ class DayPlan:
     duplicate_prob: np.ndarray          # per minute of the IST day: probability of serving the previous snapshot
     lag_s: np.ndarray                   # per minute of the IST day: feed lag
     truth: pd.DataFrame                 # trip_id, vehicle_id, stop_id, stop_sequence, true_arrival_ts
-    ghost_trip_ids: set[str] = field(default_factory=set)            # cancelled + outage trips
-    outages: list[tuple[str, int, int]] = field(default_factory=list)  # route_id, start_ts, end_ts
+    ghost_trip_ids: set[str] = field(default_factory=set)            # cancelled trips
+    outages: list[tuple[str, int, int]] = field(default_factory=list)  # route blackouts: route_id, start, end
     first_ts: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))  # per trip, for snapshot()
     last_ts: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
 
@@ -231,11 +230,15 @@ def build_day_plan(net: Network, d: date, seed: int) -> DayPlan:
         start = midnight + sched + rng.normal(0, prof["dispatch_sigma_s"], n)
         start += (rng.random(n) < prof["bunch_share"]) * prof["bunch_shift"] * hw_s
         ghost = rng.random(n) < prof["cancel_share"]
-        for _ in range(int(rng.integers(prof["outages"][0], prof["outages"][1] + 1))):
-            dur = rng.uniform(*OUTAGE_MIN) * 60
-            o0 = midnight + rng.uniform(start_s, end_s - dur)
-            outages.append((rid, int(o0), int(o0 + dur)))
-            ghost |= (start >= o0) & (start < o0 + dur)
+        # route blackouts: the whole route's GPS goes dark; buses still run (truth keeps them), the feed is silent
+        (b_lo, b_hi), b_p, b_min = prof["blackouts"]
+        n_black = int(rng.integers(b_lo, b_hi + 1)) if rng.random() < b_p else 0
+        dark = []
+        for _ in range(n_black):
+            dur = int(rng.uniform(*b_min) * 60)
+            o0 = int(midnight + rng.uniform(start_s, end_s - dur))
+            outages.append((rid, o0, o0 + dur))
+            dark.append((o0, o0 + dur))
 
         # true timeline: one trip_factor per trip (correlated segments), noise per segment
         trip_f = rng.lognormal(0, 0.10, n)
@@ -279,6 +282,8 @@ def build_day_plan(net: Network, d: date, seed: int) -> DayPlan:
             t = np.arange(arr[i, 0], arr[i, -1] + 1, settings.SIM_PING_EVERY_S, dtype=np.int64)
             if has_gap[i]:
                 t = t[(t < gap_at[i]) | (t >= gap_at[i] + gap_len[i])]
+            for o0, o1 in dark:
+                t = t[(t < o0) | (t >= o1)]
             ts_list.append(t)
             d_list.append(np.interp(t, knots_t, knots_d))
         x, y = geo.point_at(line, np.concatenate(d_list))
@@ -288,7 +293,8 @@ def build_day_plan(net: Network, d: date, seed: int) -> DayPlan:
         cuts = np.cumsum([len(t) for t in ts_list])[:-1]
         for i, t, la, lo in zip(run, ts_list, np.split(lat, cuts), np.split(lon, cuts), strict=True):
             vid = f"DL1PC{1000 + 100 * r + vehicle[i]:04d}"
-            plans.append(TripPlan(trip_ids[i], rid, vid, bool(send[i]), t, la, lo))
+            if len(t):  # a trip entirely inside a blackout never reaches the feed
+                plans.append(TripPlan(trip_ids[i], rid, vid, bool(send[i]), t, la, lo))
             truth.append(pd.DataFrame(dict(trip_id=trip_ids[i], vehicle_id=vid, stop_id=stop_ids,
                                            stop_sequence=np.arange(1, k + 1), true_arrival_ts=arr[i])))
     return DayPlan(d, plans, dup, lag, pd.concat(truth, ignore_index=True), ghosts, outages,

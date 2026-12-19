@@ -86,6 +86,9 @@ def test_day_faults(net, plan, day_feeds):
     assert 0.02 <= np.mean([not t.send_trip_id for t in plan.trips]) <= 0.06
     poor = [r for r, p in net.profiles.items() if p == "poor"]
     assert set(poor) <= {o[0] for o in plan.outages}
+    assert {net.profiles[o[0]] for o in plan.outages} <= {"poor", "fair"}
+    for rid, o0, o1 in plan.outages:  # blackout: no vehicle of that route pings inside the window
+        assert not any(((t.t >= o0) & (t.t < o1)).any() for t in plan.trips if t.route_id == rid)
     ents = [e for f in feeds for e in f.entity]
     zero = sum(e.vehicle.position.latitude == 0 and e.vehicle.position.longitude == 0 for e in ents)
     assert 0 < zero < 0.01 * len(ents)

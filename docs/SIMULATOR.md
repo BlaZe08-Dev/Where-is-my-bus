@@ -27,14 +27,16 @@ whether it's backfilled or served live.
 
 ## 2. Route quality profiles (ground truth)
 
-| Profile | Routes | Dispatch jitter σ | Bunching | Ghost trips | Ping-gap chance per trip | Base speed |
-|---|---|---|---|---|---|---|
-| good | R01, R04, R07, R10 | 30 s | none | none | 3% | 20–22 km/h |
-| fair | R02, R05, R08, R11 | 120 s | 5% of trips start +0.5×headway late | 3% of trips cancelled | 8% | 16–19 km/h |
-| poor | R03, R06, R09, R12 | 240 s | 15% of trips start +0.6×headway late | 6% cancelled + 1–2 outages/day of 30–75 min | 20% | 13–16 km/h |
+| Profile | Routes | Dispatch jitter σ | Bunching | Ghost trips | Route blackouts | Ping-gap chance per trip | Base speed |
+|---|---|---|---|---|---|---|---|
+| good | R01, R04, R07, R10 | 30 s | none | none | none | 3% | 20–22 km/h |
+| fair | R02, R05, R08, R11 | 120 s | 5% of trips start +0.5×headway late | 3% of trips cancelled | 50% chance of one 20–40 min blackout a day | 8% | 16–19 km/h |
+| poor | R03, R06, R09, R12 | 300 s | 25% of trips start +0.7×headway late | 6% cancelled | 1–2 blackouts a day of 30–75 min | 35% | 13–16 km/h |
 
-Cancelled and outage trips stay in the static schedule but never appear in the feed: these
-are the **ghost trips**.
+Cancelled trips stay in the static schedule but never appear in the feed: these are the
+**ghost trips**. A **route blackout** is a stretch when *no* vehicle on the route appears in the
+feed (the fleet's GPS goes dark): buses keep running (ground truth keeps them), but every
+ping of that route inside the window is dropped. Blackout starts are uniform over the service window.
 
 ## 3. True vehicle motion
 
@@ -60,7 +62,8 @@ are the **ghost trips**.
 | Ping gap | per-trip chance by profile: one silence of 2–6 min | ping gap p90, passage_gaps |
 | Missing trip id | 4% of trips (fixed per trip) send `trip_id = ""` but keep `route_id` | missing trip ID rate, trip-key fallback |
 | Invalid position | 0.3% of entities have lat = lon = 0 | invalid share |
-| Ghost trips / outages | §2 | ghost rate |
+| Ghost trips | §2: cancelled trips never appear | ghost rate |
+| Route blackout | §2: no vehicle of the route in the feed for 30–75 min (poor, 1–2/day) or 20–40 min (fair, 50% of days) | ghost rate, missing passages |
 
 ## 5. Two ways to run it
 
