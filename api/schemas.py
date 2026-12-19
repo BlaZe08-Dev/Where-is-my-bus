@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 from typing import Literal
-from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 Label = Literal["Good", "Fair", "Poor"]
 ConfidenceT = Literal["high", "medium", "low"]
@@ -220,13 +219,13 @@ class Backtest(BaseModel):
 
 
 class CommuteIn(BaseModel):
-    rider_id: UUID
-    text: str = Field(min_length=1, max_length=300)
+    rider_id: str
+    text: str
 
 
 class AskIn(BaseModel):
-    rider_id: UUID
-    question: str = Field(min_length=1, max_length=300)
+    rider_id: str
+    question: str
 
 
 class AskOut(BaseModel):

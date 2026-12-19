@@ -7,10 +7,11 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import geniffy
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from api import deps, geniffy_client, queries
+from api import deps, geniffy_client, me, queries
 from api.main import app
 from worker.timeutil import ts_at
 
@@ -21,12 +22,16 @@ RID = str(uuid4())
 class FakeSpace:
     def __init__(self, store, fail=None):
         self.store, self.fail = store, fail
-        self.memories = SimpleNamespace(add=self._add)
+        self.memories = SimpleNamespace(add=self._add, list=self._list)
 
     def _add(self, text, **kw):
         self._boom()
         assert isinstance(kw.get("labels"), dict), "real geniffy does dict(labels): a list raises ValueError"
         self.store.append((text, kw))
+
+    def _list(self, limit=50, **_kw):
+        self._boom()
+        return SimpleNamespace(memories=[SimpleNamespace(text=t) for t, _ in self.store][:limit], total=len(self.store))
 
     def _boom(self):
         if self.fail:
@@ -63,6 +68,7 @@ class FakeGeniffy:
 @pytest.fixture
 def env(two_days):
     fake = FakeGeniffy()
+    me.rate_limiter.reset()
     deps.cache._d.clear()
     deps._model = None
     app.dependency_overrides[deps.get_conn] = lambda: two_days
@@ -71,6 +77,7 @@ def env(two_days):
         mp.setattr(queries, "_now", lambda: ts_at(date(2026, 12, 17), 9 * 3600))
         yield TestClient(app), fake
     app.dependency_overrides.clear()
+    me.rate_limiter.reset()
     two_days.rollback()
 
 
@@ -97,16 +104,71 @@ def test_unknown_route_hint(env):
     assert j["hint"] == "Couldn't find route 999 in our network"
 
 
-def test_errors_are_503_and_bad_id_422(env):
+def test_errors_are_503_and_bad_input_400(env):
     c, fake = env
     fake.fail = geniffy.RateLimitError("slow down")
     assert c.get(f"/api/me/commute?rider_id={RID}").status_code == 503
     assert c.post("/api/me/ask", json={"rider_id": RID, "question": "x"}).status_code == 503
-    assert c.get("/api/me/commute?rider_id=not-a-uuid").status_code == 422
-    assert c.post("/api/me/commute", json={"rider_id": RID, "text": "x" * 301}).status_code == 422
+    assert c.get("/api/me/commute?rider_id=not-a-uuid").status_code == 400
+    assert c.post("/api/me/commute", json={"rider_id": "bad", "text": "867"}).status_code == 400
+    assert c.post("/api/me/ask", json={"rider_id": "bad", "question": "hi"}).status_code == 400
+    assert c.delete("/api/me?rider_id=bad").status_code == 400
+    assert c.post("/api/me/commute", json={"rider_id": RID, "text": "x" * 301}).status_code == 400
+    assert c.post("/api/me/commute", json={"rider_id": RID, "text": "   "}).status_code == 400
+    assert c.post("/api/me/ask", json={"rider_id": RID, "question": ""}).status_code == 400
+    assert c.post("/api/me/ask", json={"rider_id": RID, "question": "x" * 301}).status_code == 400
+
+
+def test_ip_rate_limit_uses_xff(env):
+    c, _ = env
+    headers = {"X-Forwarded-For": "203.0.113.10, 10.0.0.1"}
+    for _ in range(me.IP_LIMIT):
+        assert c.get(f"/api/me/commute?rider_id={RID}", headers=headers).status_code == 200
+    r = c.get(f"/api/me/commute?rider_id={RID}", headers=headers)
+    assert r.status_code == 429 and "Too many requests" in r.json()["detail"]
+    # Different client IP is not blocked
+    assert c.get(f"/api/me/commute?rider_id={RID}", headers={"X-Forwarded-For": "203.0.113.11"}).status_code == 200
+
+
+def test_rider_save_and_ask_rate_limits(env):
+    c, _ = env
+    for i in range(me.SAVE_LIMIT):
+        r = c.post("/api/me/commute", json={"rider_id": RID, "text": f"note {i}"},
+                   headers={"X-Forwarded-For": f"198.51.100.{i}"})
+        assert r.status_code == 200
+    r = c.post("/api/me/commute", json={"rider_id": RID, "text": "one too many"},
+               headers={"X-Forwarded-For": "198.51.100.99"})
+    assert r.status_code == 429 and "Too many commute saves" in r.json()["detail"]
+
+    for i in range(me.ASK_LIMIT):
+        r = c.post("/api/me/ask", json={"rider_id": RID, "question": f"q {i}"},
+                   headers={"X-Forwarded-For": f"198.51.101.{i}"})
+        assert r.status_code == 200
+    r = c.post("/api/me/ask", json={"rider_id": RID, "question": "one too many"},
+               headers={"X-Forwarded-For": "198.51.101.99"})
+    assert r.status_code == 429 and "Too many questions" in r.json()["detail"]
+
+
+def test_memory_cap_refuses_past_20(env):
+    c, fake = env
+    fake.store.extend([(f"note {i}", {}) for i in range(me.MAX_MEMORIES)])
+    r = c.post("/api/me/commute", json={"rider_id": RID, "text": "867 from Civil Lines"})
+    assert r.status_code == 400 and "Forget me" in r.json()["detail"]
+
+
+def test_geniffy_timeout_returns_503(env, monkeypatch):
+    c, fake = env
+    fake.fail = httpx.ReadTimeout("timed out")
+    r = c.get(f"/api/me/commute?rider_id={RID}")
+    assert r.status_code == 503 and "timed out" in r.json()["detail"].lower()
+
+    monkeypatch.setattr(geniffy_client, "settings", dataclasses.replace(geniffy_client.settings, GENIFFY_API_KEY="test-key"))
+    client = geniffy_client.get_geniffy()
+    assert client._timeout == geniffy_client.GENIFFY_TIMEOUT_S == 10.0
 
 
 def test_missing_key_is_503(two_days, monkeypatch):
+    me.rate_limiter.reset()
     monkeypatch.setattr(geniffy_client, "settings", dataclasses.replace(geniffy_client.settings, GENIFFY_API_KEY=""))
     r = TestClient(app).get(f"/api/me/commute?rider_id={RID}")
     assert r.status_code == 503 and r.json()["detail"] == "My commute is off: no Geniffy key set"

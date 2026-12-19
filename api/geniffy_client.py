@@ -5,18 +5,20 @@ import functools
 import logging
 
 import geniffy
+import httpx
 from fastapi import HTTPException
 
 from worker.config import settings
 
 log = logging.getLogger("bustruth.me")
 NO_KEY = "My commute is off: no Geniffy key set"
+GENIFFY_TIMEOUT_S = 10.0
 
 
 def get_geniffy() -> geniffy.Geniffy:
     if not settings.GENIFFY_API_KEY:
         raise HTTPException(503, NO_KEY)
-    return geniffy.Geniffy(settings.GENIFFY_API_KEY)
+    return geniffy.Geniffy(settings.GENIFFY_API_KEY, timeout=GENIFFY_TIMEOUT_S)
 
 
 def space_id(rider_id) -> str:
@@ -27,6 +29,8 @@ def guarded(fn):
     """Run a Geniffy call; any Geniffy failure becomes a 503 with a short plain message (never a 500)."""
     try:
         return fn()
+    except (httpx.TimeoutException, TimeoutError):
+        raise HTTPException(503, "My commute timed out waiting for Geniffy. Try again in a moment.") from None
     except geniffy.RateLimitError:
         raise HTTPException(503, "Geniffy is busy. Try again in a minute.") from None
     except geniffy.UsageLimitError:
