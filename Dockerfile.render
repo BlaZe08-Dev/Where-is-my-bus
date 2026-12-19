@@ -4,6 +4,9 @@ WORKDIR /web
 COPY web/package*.json ./
 RUN npm ci
 COPY web ./
+# Clerk publishable key is public; Render passes env vars as build args.
+ARG VITE_CLERK_PUBLISHABLE_KEY=
+ENV VITE_CLERK_PUBLISHABLE_KEY=$VITE_CLERK_PUBLISHABLE_KEY
 RUN npm run build
 
 FROM python:3.11-slim
