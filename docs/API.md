@@ -24,10 +24,12 @@ Conventions:
   "holdout_date": "2026-12-17",
   "feed_source": "sim",
   "n_routes": 12,
-  "built_at": "2026-12-18T21:20:04+05:30"
+  "built_at": "2026-12-18T21:20:04+05:30",
+  "map_center": [28.6139, 77.2090]
 }
 ```
-`now` is the wall clock (both modes). `data_mode` is `"simulated"` or `"live"`; `feed_source` is `"sim"` or `"otd"`.
+`now` is the wall clock (both modes). `map_center` is `[lat, lon]` of the network centre
+(`config.CITY_CENTER`); the Stop ETA page uses it as the demo location. `data_mode` is `"simulated"` or `"live"`; `feed_source` is `"sim"` or `"otd"`.
 The UI uses this to label every page (step 8).
 
 ## GET /api/routes
@@ -115,6 +117,31 @@ Search by stop name (case-insensitive substring) or exact stop id. At most 20 re
 { "stops": [ { "stop_id": "S0601", "name": "Anand Vihar ISBT", "lat": 28.6469, "lon": 77.3160,
                "routes": ["R06", "R02"] } ] }
 ```
+
+## GET /api/stops/nearby?lat=28.6139&lon=77.2090&radius_m=800
+
+Stops within `radius_m` metres of the point, nearest first, at most 15. `radius_m` defaults to
+800; `1 ≤ radius_m ≤ 3000`, otherwise 422. Uses PostGIS `ST_DWithin(gtfs_stops.geom, point, radius_m)`
+(geography, so metres) and `ST_Distance` for `distance_m`.
+
+```json
+{
+  "center": { "lat": 28.6139, "lon": 77.2090 },
+  "stops": [
+    {
+      "stop_id": "S0601", "name": "Anand Vihar ISBT", "lat": 28.6469, "lon": 77.3160,
+      "distance_m": 240, "routes": ["R06", "R02"],
+      "next": [
+        { "route_short_name": "534", "eta_min": 6, "p10_min": 4, "p90_min": 9, "confidence": "medium" }
+      ]
+    }
+  ]
+}
+```
+`next` holds at most 2 upcoming arrivals per stop, built from the same `EtaModel` and filters
+as `/api/stops/{stop_id}/eta` (the first 2 of its `arrivals`); it may be empty. `distance_m`
+is a whole number. Coordinates outside `CITY_BBOX` (including invalid lat/lon) return
+`200` with `"stops": []`, not an error; `center` echoes the request.
 
 ## GET /api/stops/{stop_id}/eta
 

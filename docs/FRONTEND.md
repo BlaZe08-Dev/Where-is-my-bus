@@ -47,6 +47,17 @@ Vite + React + TypeScript. Routes (react-router-dom):
   (a horizontal bar from p10 to p90 with a tick at the median, scaled to 0–30 min),
   `ConfidencePill`, "last ping 18 s ago".
 - Empty state: "No buses expected in the next hour on routes we track."
+- **Near me.** Two buttons above the search box: "Near me" (`navigator.geolocation`) and
+  "Use demo location" (`/api/meta` `map_center`). Either one calls
+  `/api/stops/nearby?lat=&lon=` and shows:
+  - a small `NearbyMap` (MapLibre) with the search point and nearby stops; tapping a stop opens
+    `/stops/:stopId` with its full arrivals; tapping anywhere else on the map searches again
+    around that point;
+  - a list sorted by distance ("240 m"), each row with the stop name and its next 2 arrivals
+    as range chips (route, "about 6 min (4–9)", coloured by confidence).
+  - If geolocation is denied, or the search finds no stops (the app retries at 3000 m before
+    giving up), say: "No tracked stops near you. This demo covers a synthetic Delhi network."
+    with a "Use demo location" button.
 
 ### Feed Health (`/health`)
 - One `HealthCard` per check: label, big value, a status dot (ok/warn/bad with words), the
@@ -62,7 +73,7 @@ Vite + React + TypeScript. Routes (react-router-dom):
 
 ## Components
 
-`ScoreBadge`, `ConfidencePill`, `RangeBar`, `HealthCard`, `RouteMap`, `HourlyHeatmap`,
+`ScoreBadge`, `ConfidencePill`, `RangeBar`, `HealthCard`, `RouteMap`, `NearbyMap`, `HourlyHeatmap`,
 `HeadwayHistogram`, `Updated`, `SimBanner`, `Layout`, `Loading`, `ErrorBox`, `EmptyState`.
 
 ## Copy rules (also used by the API's `summary_text`)

@@ -151,9 +151,11 @@ Files: `api/main.py`, `api/queries.py`, `api/schemas.py`, `api/deps.py`.
 Tests (`tests/api/`): every endpoint returns 200 and validates against its schema on the test DB
 (seeded by a 1-day mini backfill fixture); `/api/routes?sort=ewt_s&order=desc` is sorted;
 `min_samples` filters; unknown route → 404; ETA invariant `p10_min ≤ eta_min ≤ p90_min`;
-health check statuses follow the thresholds.
+health check statuses follow the thresholds; `/api/stops/nearby` returns stops sorted by
+`distance_m`, each with at most 2 `next`, and far-away coordinates return `"stops": []` with 200.
+`/api/meta` carries `map_center` (add it to `schemas.py` and `web/src/types.ts`).
 
-Done when: http://localhost:8000/docs lists all 8 endpoints; `curl` on each returns real data;
+Done when: http://localhost:8000/docs lists all 9 endpoints; `curl` on each returns real data;
 `/api/stops/{id}/eta` answers in < 300 ms.
 Commit: `step 6: API endpoints per contract`
 
@@ -167,7 +169,8 @@ Files: `web/src/**`. Spec: FRONTEND.md + web/CLAUDE.md.
 
 Tests: `npm run typecheck` and `npm run build` pass. Manual checklist (put it in the report):
 each page at 375 px and 1280 px; loading/error/empty states; sample sizes visible; "Updated"
-time and ping age on live views; Methodology shows the back-test numbers and the formula (acceptance 7, 8, 9).
+time and ping age on live views; Methodology shows the back-test numbers and the formula (acceptance 7, 8, 9);
+Stop ETA "Near me" / "Use demo location", map tap re-search, and the no-stops message (FRONTEND.md).
 
 Done when: the demo script (PRD §7) can be clicked through.
 Commit: `step 7: scorecards, route detail, stop ETA, feed health, methodology`

@@ -32,6 +32,7 @@ an Indian metro found app users waited about as long as non-users.
 
 Ticketing, payments, trip planning, ML models, multi-city, rider accounts and check-ins,
 a native mobile app (a responsive web app is enough), naming drivers.
+Multi-city means a feed per city plus a city config. The architecture supports it; only Delhi has an open feed today.
 
 ## 5. Success criteria
 
