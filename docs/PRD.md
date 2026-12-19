@@ -37,7 +37,7 @@ Multi-city means a feed per city plus a city config. The architecture supports i
 ## 5. Success criteria
 
 1. A working demo for one city with **≥ 10 routes scored**, each with a visible sample size.
-2. Back-tested ETA ranges: p10–p90 coverage measured and displayed (measured coverage 73.9% against an 80% target, below target; n = 9,651 arrivals on hold-out 2026-12-18 — arrives within this range about 74% of the time in our back-test).
+2. Back-tested ETA ranges: p10–p90 coverage measured and displayed (measured coverage 73.7% against an 80% target, below target; n = 9,667 arrivals on hold-out 2026-12-18 — arrives within this range about 74% of the time in our back-test).
 3. A public Feed Health page with **≥ 4 checks** (freshness, duplicates, missing trip ids,
    ping gaps) and 24 h charts.
 4. All acceptance criteria in `TESTING.md` §1 pass.

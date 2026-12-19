@@ -53,8 +53,8 @@ BusTruth reads a city's public real-time bus feed, checks how trustworthy it is,
 
 - a **reliability score** for every route;
 - **arrival times as a range** ("about 6 min, range 4–9"), back-tested, with their measured accuracy public
-  (arrives within this range about 74% of the time in our back-test: measured coverage 73.9% against an 80% target,
-  below target; n = 9,651 arrivals on hold-out 2026-12-18);
+  (arrives within this range about 74% of the time in our back-test: measured coverage 73.7% against an 80% target,
+  below target; n = 9,667 arrivals on hold-out 2026-12-18);
 - **My commute**: describe your commute once, and BusTruth opens on your route and the next buses at your stop,
   in every later session. You can also ask about it, or press "Forget me".
 
