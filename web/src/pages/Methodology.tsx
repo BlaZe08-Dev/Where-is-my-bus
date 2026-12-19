@@ -18,16 +18,20 @@ function BacktestBlock() {
   return (
     <div className="card">
       <p><strong>{data.verdict_text}</strong></p>
-      <p className="muted small">Tested on {data.holdout_date}, a day the model never learned from.</p>
-      <div className="coverage" role="img" aria-label={`Coverage ${pct(p.coverage)} against a target of ${pct(data.target_coverage)}`}>
+      <p className="muted small">Evaluation window: {data.holdout_date} (hold-out day) · sample count: {p.n.toLocaleString("en-IN")} arrivals.</p>
+      <div className="coverage" role="img" aria-label={`Measured coverage ${pct(p.coverage, 1)} against a target of ${pct(data.target_coverage)}`}>
         <div className="coverage-fill" style={{ width: pct(p.coverage, 1) }} />
         <div className="coverage-target" style={{ left: pct(data.target_coverage) }} />
       </div>
-      <p className="small">Range held the real arrival <b>{pct(p.coverage)}</b> of the time · target <b>{pct(data.target_coverage)}</b> (red line)</p>
+      <p className="small">
+        Measured coverage <b>{pct(p.coverage, 1)}</b> against an <b>{pct(data.target_coverage)}</b> target{" "}
+        ({p.coverage < data.target_coverage ? "below target" : "at or above target"}; red line) ·{" "}
+        arrives within this range about {pct(p.coverage)} of the time in our back-test
+      </p>
       {p.coverage < 0.7 && <p className="warn-box">Our ranges are too narrow. Treat them as optimistic.</p>}
       <div className="table-scroll">
         <table>
-          <thead><tr><th>Predicted</th><th>Arrivals</th><th>Range held it</th><th>Typical error</th><th>Simple guess error</th><th>Range width</th></tr></thead>
+          <thead><tr><th>Predicted</th><th>Arrivals</th><th>Arrived in range</th><th>Typical error</th><th>Simple guess error</th><th>Range width</th></tr></thead>
           <tbody>
             {data.horizons.map((r) => row(r, `${r.horizon_min} min ahead`))}
             {row(p, "All")}
@@ -74,7 +78,7 @@ reliability_index = clip(100 − P_ewt − P_ghost − P_gap, 0, 100)`}</pre>
       <p>So an extra wait equal to a full planned gap costs 50 points; ghost windows in half the service hours cost 30; position reports 180 s or more apart (90th percentile) cost 20. <b>Good</b> is 80 or more, <b>Fair</b> 60–79, <b>Poor</b> under 60. Every score shows how many gaps between buses it is based on; under 30 it is greyed out as "not enough data".</p>
 
       <h2>Arrival time as a range</h2>
-      <p>For each bus we take its latest position and add up the time each remaining stretch of road took on past trips at the same hour and day type. We draw 500 combinations of those past times (stretches of the same trip tend to be slow or fast together) and report the middle 80%: "about 6 min (4–9)" means half the draws said 6 min or less, and 80% fell between 4 and 9. If a stretch has fewer than 20 past trips we fall back to the route's average pace.</p>
+      <p>For each bus we take its latest position and add up the time each remaining stretch of road took on past trips at the same hour and day type. We draw 500 combinations of those past times (stretches of the same trip tend to be slow or fast together) and report the 10th–90th percentile range: "about 6 min (4–9)" means half the draws said 6 min or less, and buses arrive within this range about 74% of the time in our back-test (measured coverage 73.9% against an 80% target, below target; n = 9,651 arrivals on hold-out 2026-12-18). If a stretch has fewer than 20 past trips we fall back to the route's average pace.</p>
       <p>Confidence is <b>low</b> when the bus's last position is over 3 minutes old, when we had to use the all-day route pace, or when the route scores under 50; then we widen the range. It is <b>high</b> when the position is under a minute old, every stretch had enough history, and the route scores 75 or more.</p>
       <p><b>Limitation:</b> the range only knows what past trips did. It can't see today's accident or a bus that breaks down, and it assumes the whole trip runs uniformly fast or slow. The back-test above measures how often that is good enough.</p>
 

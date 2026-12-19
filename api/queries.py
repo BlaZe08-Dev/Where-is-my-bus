@@ -334,8 +334,10 @@ def backtest(conn) -> dict | None:
     pooled = rows[0]
     cov, mae, base = pooled["coverage"], pooled["mae_s"], pooled["baseline_mae_s"]
     gain = 1 - mae / base if base else 0.0
-    verdict = (f"Our 10th-90th percentile range contained the real arrival {round(cov * 100)}% of the time "
-               f"(target {round(settings.TARGET_COVERAGE * 100)}%). Our central estimate was "
+    status = "below target" if cov < settings.TARGET_COVERAGE else "at or above target"
+    verdict = (f"Buses arrive within this 10th-90th percentile range about {round(cov * 100)}% of the time in our back-test "
+               f"(measured coverage {cov * 100:.1f}% against an {round(settings.TARGET_COVERAGE * 100)}% target, {status}; "
+               f"n = {pooled['n']:,} arrivals on {holdout.isoformat()}). Our central estimate was "
                f"{round(abs(gain) * 100)}% {'closer than' if gain >= 0 else 'further from the truth than'} "
                "a simple distance-over-speed guess.")
     if cov < 0.70:  # METHODOLOGY §6
