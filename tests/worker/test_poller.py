@@ -110,3 +110,30 @@ def test_prune_raw_pings(clean_db):
     # FEED_TS is in 2027; nothing is older than 7 days, then everything is "older" than -10000 days
     assert poller.prune_raw_pings(clean_db, 7) == 0
     assert poller.prune_raw_pings(clean_db, -10_000) == 5
+
+
+def test_prune_leaves_no_ghost_windows_for_pruned_hours(clean_db):
+    from worker.metrics import build_ghost_windows
+
+    with clean_db.cursor() as cur:
+        cur.execute("INSERT INTO gtfs_calendar VALUES ('WK', 1, 1, 1, 1, 1, 1, 1, '20200101', '20401231')")
+        cur.execute("INSERT INTO gtfs_trips VALUES ('T', 'R', 'WK', NULL, 0)")
+        cur.execute("INSERT INTO gtfs_stop_times (trip_id, stop_sequence, stop_id, departure_s) "
+                    "VALUES ('T', 1, 's1', 0), ('T', 2, 's2', 86000)")
+        # old fetches (30 d ago, pings already gone) + recent fetches with a bus pinging
+        for lo, hi, pings in (("30 days", "30 days' + interval '3 hours", False), ("3 hours", "10 minutes", True)):
+            cur.execute(f"""INSERT INTO feed_fetches (fetched_at, feed_ts, n_entities, is_duplicate, http_status, source)
+                            SELECT t, t, 1, false, 200, 'sim' FROM generate_series(
+                              now() - interval '{lo}', now() - interval '{hi}', interval '1 minute') t""")
+            if pings:
+                cur.execute("""INSERT INTO raw_pings (feed_ts, ping_ts, vehicle_id, route_id, lat, lon)
+                               SELECT t, t, 'V', 'R', 28.6, 77.2 FROM generate_series(
+                                 now() - interval '3 hours', now() - interval '10 minutes', interval '1 minute') t""")
+    clean_db.commit()
+    poller.prune_raw_pings(clean_db, 14)
+    build_ghost_windows(clean_db)
+    with clean_db.cursor() as cur:
+        cur.execute("SELECT count(*) FROM ghost_windows WHERE window_start < now() - interval '14 days'")
+        assert cur.fetchone()[0] == 0
+        cur.execute("SELECT count(*) FROM ghost_windows WHERE is_ghost")
+        assert cur.fetchone()[0] == 0

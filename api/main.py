@@ -8,9 +8,10 @@ from typing import Literal
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from psycopg_pool import PoolTimeout
 
 from api import queries
-from api.deps import cache, get_conn, get_eta_model
+from api.deps import cache, get_conn, get_eta_model, pool
 from api.schemas import (
     Backtest,
     FeedHealth,
@@ -33,8 +34,12 @@ def health() -> dict:
 
 
 @app.get("/api/meta", response_model=Meta)
-def meta(conn: psycopg.Connection = Depends(get_conn)) -> dict:
-    return queries.meta(conn)
+def meta() -> dict:
+    try:
+        with pool().connection(timeout=5) as conn:
+            return queries.meta(conn)
+    except (psycopg.OperationalError, PoolTimeout):
+        raise HTTPException(503, "Database unavailable. Try again in a moment.") from None
 
 
 def _cached(key: str, fn):

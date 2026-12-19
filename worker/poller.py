@@ -129,9 +129,11 @@ def ingest_fetch(conn: psycopg.Connection, source: FeedSource, state: PollerStat
 
 
 def prune_raw_pings(conn: psycopg.Connection, retention_days: int) -> int:
-    """Delete raw_pings older than retention. Returns rows deleted."""
+    """Delete raw_pings older than retention, and feed_fetches with the same cutoff in the same transaction
+    (orphaned fetches would read as "feed up, no buses" in ghost windows). Returns raw_pings deleted."""
     with conn.cursor() as cur:
         cur.execute("DELETE FROM raw_pings WHERE ping_ts < now() - make_interval(days => %s)", (retention_days,))
         n = cur.rowcount
+        cur.execute("DELETE FROM feed_fetches WHERE fetched_at < now() - make_interval(days => %s)", (retention_days,))
     conn.commit()
     return n

@@ -16,7 +16,8 @@ _pool: ConnectionPool | None = None
 def pool() -> ConnectionPool:
     global _pool
     if _pool is None:
-        _pool = ConnectionPool(settings.DATABASE_URL, min_size=1, max_size=8, open=True)
+        _pool = ConnectionPool(settings.DATABASE_URL, min_size=1, max_size=8, open=True,
+                              check=ConnectionPool.check_connection)
     return _pool
 
 

@@ -27,7 +27,7 @@ function BacktestBlock() {
       {p.coverage < 0.7 && <p className="warn-box">Our ranges are too narrow. Treat them as optimistic.</p>}
       <div className="table-scroll">
         <table>
-          <thead><tr><th>Predicted</th><th>Arrivals</th><th>Range held it</th><th>Typical error</th><th>Simple guess error</th><th>Typical range width</th></tr></thead>
+          <thead><tr><th>Predicted</th><th>Arrivals</th><th>Range held it</th><th>Typical error</th><th>Simple guess error</th><th>Range width</th></tr></thead>
           <tbody>
             {data.horizons.map((r) => row(r, `${r.horizon_min} min ahead`))}
             {row(p, "All")}

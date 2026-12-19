@@ -45,8 +45,11 @@ tr.low, .route-card.low { opacity: 0.6; }
   .scores { display: none; }
   .route-cards, .sort-mobile { display: block; }
 }
-.table-scroll { overflow-x: auto; }
-.table-scroll th, .table-scroll td { white-space: nowrap; }
+.table-scroll th, .table-scroll td { padding-inline: 0.5rem; }
+@media (max-width: 639px) {
+  .table-scroll { overflow-x: auto; }
+  .table-scroll th, .table-scroll td { white-space: nowrap; }
+}
 
 /* Route detail */
 .summary li { margin: 0.25rem 0; }
