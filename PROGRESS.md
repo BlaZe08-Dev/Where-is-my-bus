@@ -55,3 +55,4 @@ Claude Code updates this file at the end of every step. Newest notes at the bott
 - Step 8 (2026-12-19): live branch (refuses without OTD_KEY or on a sim DB), trip_id→route_id at ingest, DataModeBanner + route Source line. Tested with a stub OTD server; no real key. Acceptance 1 (24 h soak) and 10 (fresh clone) still open (see STEP-8.md). Gate PASS.
 - Acceptance 10 (2026-12-19, run by the user): a fresh clone with `-p btfresh` backfilled 7 days in 69 s; back-test reproduced coverage 0.737, MAE 55.3 s vs 113.3 s baseline.
 - Step 9 (2026-12-19): "My commute" via Geniffy 0.9.0 (`/api/me/*`, MyCommute card, D14). Tested with Geniffy mocked; not run against the real service (no key). See STEP-9.md.
+- Step 10 (2026-12-19): Render deploy (all-in-one): Dockerfile.render, worker/cloud.py, render.yaml, SPA serving. processor trip_pings/passages now per route (peak 342 MiB under --memory=512m).

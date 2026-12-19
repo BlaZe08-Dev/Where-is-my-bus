@@ -1,0 +1,20 @@
+databases:
+  - name: bustruth-db
+    plan: free
+    databaseName: bustruth
+
+services:
+  - type: web
+    name: bustruth
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: bustruth-db, property: connectionString }
+      - { key: DATA_MODE, value: simulated }
+      - { key: SIM_BACKFILL_DAYS, value: "3" }
+      - { key: SIM_SERVICE_START, value: "00:00" }
+      - { key: RAW_RETENTION_DAYS, value: "4" }
+      - { key: GENIFFY_API_KEY, sync: false }

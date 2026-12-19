@@ -61,6 +61,20 @@ reliability score and the next buses as ranges.
 - **Key:** put `GENIFFY_API_KEY=<your key>` in `.env`, then `docker compose up -d --build api`. Without a key the
   card shows a grey "off" note and the rest of BusTruth works as before.
 
+## Deploy to Render
+
+One free web service plus one free Render Postgres, defined in `render.yaml`. The image
+(`Dockerfile.render`) runs the API, the built web app and the worker loop in a single process
+(`python -m worker.cloud`), using the in-process simulator as the feed. Local `docker compose` is unchanged.
+
+1. Push this repo to GitHub.
+2. Render dashboard → **New +** → **Blueprint** → connect the repo → **Apply**.
+3. When prompted, paste a value for `GENIFFY_API_KEY` (or leave it empty to switch "My commute" off).
+4. Wait for the first deploy (about 5 min build, then about 2 min of backfill and processing). Open the `bustruth` service URL.
+
+> **The free instance sleeps after 15 min idle.** The first load after a sleep takes about 1 minute,
+> and the feed only collects data while the instance is awake. Free Render Postgres databases expire after a limited time.
+
 ## Development
 
 This repo is set up for Claude Code: `CLAUDE.md` (plus `worker/`, `api/`, `web/` CLAUDE.md files),

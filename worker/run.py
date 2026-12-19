@@ -126,7 +126,11 @@ def main() -> None:
     conn = wait_for_db()
     init_schema(conn)
     log.info("ready (data_mode=%s)", settings.DATA_MODE)
-    source = setup(conn)
+    run_loop(conn, setup(conn))
+
+
+def run_loop(conn: psycopg.Connection, source) -> None:
+    """Process + back-test once, then poll/process/back-test/prune forever. Shared with worker.cloud."""
     state = poller.PollerState()
     next_prune = time.monotonic() + 3600
     conn = run_stage(conn, "process", processor.run_all)  # start-up: process, then back-test

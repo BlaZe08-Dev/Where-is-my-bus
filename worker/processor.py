@@ -84,25 +84,28 @@ def build_trip_pings(conn: psycopg.Connection) -> int:
     shapes = read_df(conn, "SELECT s.route_id, s.length_m, p.shape_pt_lat AS lat, p.shape_pt_lon AS lon "
                            "FROM route_shapes s JOIN gtfs_shapes p USING (shape_id) "
                            "ORDER BY s.route_id, p.shape_pt_sequence")
-    df = read_df(conn, """
+    truncate(conn, "trip_pings")
+    n = 0
+    for rid, s in shapes.groupby("route_id", sort=False):  # one route at a time: keys never cross routes, and memory stays small
+        n += _route_trip_pings(conn, rid, s)
+    conn.commit()
+    return n
+
+
+def _route_trip_pings(conn: psycopg.Connection, rid: str, s: pd.DataFrame) -> int:
+    g = read_df(conn, """
         SELECT EXTRACT(EPOCH FROM p.ping_ts)::bigint AS t, p.vehicle_id, p.trip_id,
                COALESCE(p.route_id, gt.route_id) AS route_id, p.lat, p.lon
         FROM raw_pings p LEFT JOIN gtfs_trips gt ON gt.trip_id = p.trip_id
-        WHERE p.ping_ts IS NOT NULL AND p.vehicle_id IS NOT NULL""")
-    truncate(conn, "trip_pings")
-    parts = []
-    for rid, g in df[df.route_id.notna()].groupby("route_id", sort=False):
-        s = shapes[shapes.route_id == rid]
-        if s.empty:
-            continue
-        line = geo.shape_line(s.lat.to_numpy(), s.lon.to_numpy())
-        dist, off = geo.project(line, *geo.to_xy(g.lat.to_numpy(), g.lon.to_numpy()))
-        g = g.assign(dist=dist, off=off, shape_len=float(s.length_m.iloc[0]))
-        parts.append(g[g.off <= settings.OFFROUTE_M])
-    if not parts:
-        conn.commit()
+        WHERE p.ping_ts IS NOT NULL AND p.vehicle_id IS NOT NULL AND COALESCE(p.route_id, gt.route_id) = %s""", (rid,))
+    if g.empty:
         return 0
-    p = pd.concat(parts, ignore_index=True)
+    line = geo.shape_line(s.lat.to_numpy(), s.lon.to_numpy())
+    dist, off = geo.project(line, *geo.to_xy(g.lat.to_numpy(), g.lon.to_numpy()))
+    p = g.assign(dist=dist, off=off, shape_len=float(s.length_m.iloc[0]))
+    p = p[p.off <= settings.OFFROUTE_M].reset_index(drop=True)
+    if p.empty:
+        return 0
     p["key"] = make_trip_keys(p.trip_id.to_numpy(), p.route_id.to_numpy(), p.vehicle_id.to_numpy(),
                               p.t.to_numpy(), p.dist.to_numpy(), p.shape_len.to_numpy())
     p = p[p.key.notna()].sort_values(["key", "t"]).drop_duplicates(["key", "t"])
@@ -121,7 +124,7 @@ def build_trip_pings(conn: psycopg.Connection) -> int:
                     "service_date) SELECT trip_key, route_id, vehicle_id, to_timestamp(t), dist_m, offroute_m, "
                     "service_date FROM stage_tp")
         n = cur.rowcount
-    conn.commit()
+        cur.execute("DROP TABLE stage_tp")
     return n
 
 
@@ -129,13 +132,21 @@ def build_stop_passages(conn: psycopg.Connection) -> int:
     """trip_pings + route_stops -> stop_passages (method='interpolated') and passage_gaps.
     Vectorised over all trips: each (trip_key, service_date) gets a distance offset of k * _BIG_M so one
     searchsorted covers every trip; brackets that cross a trip boundary are masked out."""
-    tp = read_df(conn, "SELECT trip_key, service_date, route_id, vehicle_id, EXTRACT(EPOCH FROM ping_ts)::bigint "
-                       "AS t, dist_m FROM trip_pings ORDER BY trip_key, service_date, ping_ts")
     rs = read_df(conn, "SELECT route_id, stop_sequence, stop_id, dist_m FROM route_stops "
                        "ORDER BY route_id, stop_sequence")
     truncate(conn, "stop_passages", "passage_gaps")
+    n = 0
+    for rid, r in rs.groupby("route_id", sort=False):  # one route at a time keeps memory small (Render 512 MB)
+        n += _route_passages(conn, rid, r)
+    conn.commit()
+    return n
+
+
+def _route_passages(conn: psycopg.Connection, rid: str, rs: pd.DataFrame) -> int:
+    tp = read_df(conn, "SELECT trip_key, service_date, route_id, vehicle_id, EXTRACT(EPOCH FROM ping_ts)::bigint "
+                       "AS t, dist_m FROM trip_pings WHERE route_id = %s ORDER BY trip_key, service_date, ping_ts",
+                 (rid,))
     if tp.empty:
-        conn.commit()
         return 0
     new = (tp.trip_key != tp.trip_key.shift()) | (tp.service_date != tp.service_date.shift())
     k = np.cumsum(new.to_numpy()) - 1                       # trip index per ping
@@ -168,7 +179,7 @@ def build_stop_passages(conn: psycopg.Connection) -> int:
                        SELECT trip_id, vehicle_id, stop_id, route_id, to_timestamp(t), 'interpolated', seq,
                               service_date, hour, day_type FROM stage_sp""")
         n = cur.rowcount
-    conn.commit()
+        cur.execute("DROP TABLE stage_sp")
     return n
 
 

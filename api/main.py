@@ -3,11 +3,13 @@
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from psycopg_pool import PoolTimeout
 
 from api import me, queries
@@ -104,3 +106,14 @@ def backtest(conn: psycopg.Connection = Depends(get_conn)) -> dict:
     if res is None:
         raise HTTPException(404, "backtest not run")
     return res
+
+
+# Single-service deploy (Dockerfile.render): serve the built web app with an SPA fallback. API routes win (registered above).
+_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+if _DIST.is_dir():
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise HTTPException(404, "not found")
+        f = (_DIST / path).resolve()
+        return FileResponse(f if f.is_file() and f.is_relative_to(_DIST) else _DIST / "index.html")
