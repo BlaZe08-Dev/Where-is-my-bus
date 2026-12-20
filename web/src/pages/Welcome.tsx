@@ -24,7 +24,6 @@ export default function Welcome() {
     } catch (e) {
       const apiErr = e as ApiError;
       if (apiErr.status === 503) {
-        // Geniffy optional: still let rider enter the live map
         navigate("/stops");
       } else {
         setErr(apiErr.message);
@@ -35,44 +34,99 @@ export default function Welcome() {
   };
 
   return (
-    <section className="welcome-hero">
-      <div className="welcome-badge">
-        <span className="logo-dot" />
-        {meta ? `${meta.city_name} · ${meta.n_routes} routes tracked` : "GTFS-RT Reliability Auditor"}
+    <section className="hero-shell">
+      <div className="hero-grid">
+        <div>
+          <div className="hero-pill">
+            {meta
+              ? `${meta.city_name.toUpperCase()} · ${meta.n_routes} ROUTES TRACKED`
+              : "HONEST. REALTIME. VERIFIED."}
+          </div>
+
+          <h1 className="hero-title">
+            YOUR BUS.
+            <br />
+            YOUR TRUTH.
+          </h1>
+
+          <p className="hero-sub">
+            Tracking apps tell you when the bus will come. BusTruth scores every route and shows
+            arrival times as an honest range.
+          </p>
+
+          <div className="card" style={{ margin: "1rem 0" }}>
+            <label
+              htmlFor="welcome-commute"
+              className="small"
+              style={{
+                display: "block",
+                fontFamily: '"Geist Mono", monospace',
+                color: "var(--accent-violet)",
+                fontWeight: 700,
+                marginBottom: "0.35rem",
+              }}
+            >
+              QUICK COMMUTE SETUP (OPTIONAL)
+            </label>
+            <textarea
+              id="welcome-commute"
+              className="search"
+              rows={2}
+              maxLength={300}
+              value={commute}
+              onChange={(e) => setCommute(e.target.value)}
+              placeholder="e.g. 867 from Saket Police Station around 8:10 on weekdays"
+            />
+            <p className="muted small" style={{ margin: "0.25rem 0 0" }}>
+              Saved anonymously to your browser rider ID, no account needed.
+            </p>
+          </div>
+
+          {err && (
+            <p className="error-box" role="alert">
+              {err}
+            </p>
+          )}
+
+          <div className="hero-cta-row">
+            <button type="button" className="btn-split lime" onClick={start} disabled={busy}>
+              <span className="btn-split-icon">↗</span>
+              <span className="btn-split-label">
+                {busy ? "Saving commute…" : "Check Stop ETA"}
+              </span>
+            </button>
+
+            <Link to="/routes" className="btn-split">
+              <span className="btn-split-icon dark">↗</span>
+              <span className="btn-split-label">Route Scorecards</span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="hero-stage" aria-label="Animated BusTruth city bus">
+          <div className="hero-diag">
+            <div className="hero-bus-track">
+              <div className="hero-bus">
+                <div className="hero-bus-windows">
+                  <div className="bus-win" />
+                  <div className="bus-win" />
+                  <div className="bus-win" />
+                  <div className="bus-win" />
+                  <div className="bus-win front" />
+                </div>
+                <div className="hero-bus-livery">
+                  <span className="bus-brand">BUSTRUTH · ROUTE 867</span>
+                  <span className="bus-range-chip">ABOUT 6 MIN (4–9)</span>
+                </div>
+                <div className="bus-wheel rear" />
+                <div className="bus-wheel front" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <h1>Know When to Trust Your Bus</h1>
-      <p className="muted">
-        Tracking apps tell you when the bus will come. BusTruth scores every route and shows arrival times as an honest range.
-      </p>
 
-      <div className="card" style={{ textAlign: "left", marginTop: "1.25rem" }}>
-        <label htmlFor="welcome-commute" className="small" style={{ color: "var(--accent-lime)", fontWeight: 700 }}>
-          QUICK COMMUTE SETUP (OPTIONAL)
-        </label>
-        <textarea
-          id="welcome-commute"
-          className="search"
-          rows={2}
-          maxLength={300}
-          value={commute}
-          onChange={(e) => setCommute(e.target.value)}
-          placeholder="e.g. 867 from Saket Police Station around 8:10 on weekdays"
-        />
-        <p className="muted small" style={{ margin: "0.25rem 0 0" }}>
-          Saved anonymously to your browser rider ID—no account needed.
-        </p>
-      </div>
-
-      {err && <p className="error-box" role="alert">{err}</p>}
-
-      <button className="btn-lime" style={{ width: "100%", padding: "0.85rem", fontSize: "1rem", marginTop: "0.5rem" }}
-        onClick={start} disabled={busy}>
-        {busy ? "Saving commute…" : "Get Started"}
-      </button>
-
-      <p className="small" style={{ marginTop: "1rem" }}>
-        <Link to="/">Explore Route Scorecards</Link> · <Link to="/assistant">Open AI Assistant</Link>
-      </p>
+      <div className="hazard-bar" aria-hidden="true" />
     </section>
   );
 }

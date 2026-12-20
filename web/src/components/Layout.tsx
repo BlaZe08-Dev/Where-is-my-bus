@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { getMeta } from "../api";
 import type { Meta } from "../types";
 import DataModeBanner from "./DataModeBanner";
 
 const LINKS = [
-  ["/", "Routes"],
+  ["/", "Welcome"],
+  ["/routes", "Routes"],
   ["/stops", "Map & ETA"],
   ["/assistant", "Assistant"],
   ["/health", "Feed health"],
   ["/methodology", "Methodology"],
-  ["/welcome", "Welcome"],
   ["/login", "Sign in"],
 ] as const;
 
@@ -24,12 +24,21 @@ export default function Layout() {
   return (
     <>
       <header className="topbar">
-        <NavLink to="/" className="logo"><span className="logo-dot" />BusTruth</NavLink>
+        <NavLink to="/" className="logo">
+          <span className="logo-dot" />
+          BUSTRUTH
+        </NavLink>
         <nav>
           {LINKS.map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>
+            <NavLink key={to} to={to} end={to === "/"}>
+              {label}
+            </NavLink>
           ))}
         </nav>
+        <Link to="/stops" className="btn-split">
+          <span className="btn-split-icon">↗</span>
+          <span className="btn-split-label">Check Stop ETA</span>
+        </Link>
       </header>
       <DataModeBanner meta={meta} />
       {metaError && <div className="error-box">Could not reach the API: {metaError}</div>}

@@ -19,15 +19,16 @@ const router = (
   <BrowserRouter>
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Scorecards />} />
+        <Route path="/" element={<Welcome />} />
         <Route path="/welcome" element={<Welcome />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/assistant" element={<Assistant />} />
+        <Route path="/routes" element={<Scorecards />} />
         <Route path="/routes/:routeId" element={<RouteDetail />} />
         <Route path="/stops" element={<StopEta />} />
         <Route path="/stops/:stopId" element={<StopEta />} />
+        <Route path="/assistant" element={<Assistant />} />
         <Route path="/health" element={<FeedHealth />} />
         <Route path="/methodology" element={<Methodology />} />
+        <Route path="/login" element={<Login />} />
       </Route>
     </Routes>
   </BrowserRouter>
