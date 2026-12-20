@@ -1,42 +1,13 @@
-import { useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import { ApiError, saveCommute } from "../api";
+import { Link, useOutletContext } from "react-router-dom";
 import type { Meta } from "../types";
 
 export default function Welcome() {
   const meta = useOutletContext<Meta | null>();
-  const navigate = useNavigate();
-  const [commute, setCommute] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  const start = async () => {
-    const trimmed = commute.trim();
-    if (!trimmed) {
-      navigate("/stops");
-      return;
-    }
-    setBusy(true);
-    setErr(null);
-    try {
-      await saveCommute(trimmed);
-      navigate("/stops");
-    } catch (e) {
-      const apiErr = e as ApiError;
-      if (apiErr.status === 503) {
-        navigate("/stops");
-      } else {
-        setErr(apiErr.message);
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <section className="hero-shell">
       <div className="hero-grid">
-        <div>
+        <div className="hero-copy">
           <div className="hero-pill">
             {meta
               ? `${meta.city_name.toUpperCase()} · ${meta.n_routes} ROUTES TRACKED`
@@ -53,40 +24,6 @@ export default function Welcome() {
             Tracking apps tell you when the bus will come. BusTruth scores every route and shows
             arrival times as an honest range.
           </p>
-
-          <div className="card" style={{ margin: "1rem 0" }}>
-            <label
-              htmlFor="welcome-commute"
-              className="small"
-              style={{
-                display: "block",
-                fontFamily: '"Geist Mono", monospace',
-                color: "var(--accent-violet)",
-                fontWeight: 700,
-                marginBottom: "0.35rem",
-              }}
-            >
-              QUICK COMMUTE SETUP (OPTIONAL)
-            </label>
-            <textarea
-              id="welcome-commute"
-              className="search"
-              rows={2}
-              maxLength={300}
-              value={commute}
-              onChange={(e) => setCommute(e.target.value)}
-              placeholder="e.g. 867 from Saket Police Station around 8:10 on weekdays"
-            />
-            <p className="muted small" style={{ margin: "0.25rem 0 0" }}>
-              Saved anonymously to your browser rider ID, no account needed.
-            </p>
-          </div>
-
-          {err && (
-            <p className="error-box" role="alert">
-              {err}
-            </p>
-          )}
 
           <div className="hero-cta-row">
             <Link to="/login" className="btn-split lime">

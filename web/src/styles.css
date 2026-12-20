@@ -574,12 +574,18 @@ pre {
    ============================================================ */
 .hero-shell {
   position: relative;
-  padding: 0.75rem 0 1rem;
+  min-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.5rem 0 0;
 }
 .hero-grid {
+  flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2rem;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 3rem;
   align-items: center;
 }
 .hero-pill {
@@ -592,48 +598,49 @@ pre {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 .hero-title {
   font-family: "Anton", system-ui, sans-serif;
-  font-size: clamp(3.2rem, 7vw, 5.8rem);
+  font-size: clamp(3.6rem, 7.6vw, 6.4rem);
   line-height: 0.94;
   letter-spacing: -0.01em;
-  margin: 0 0 1rem;
+  margin: 0 0 1.25rem;
   color: var(--ink);
 }
 .hero-sub {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   line-height: 1.55;
   color: var(--text-muted);
-  max-width: 540px;
-  margin: 0 0 1.25rem;
+  max-width: 480px;
+  margin: 0 0 1.5rem;
 }
 .hero-cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
-  margin-top: 1.15rem;
+  gap: 1rem;
+  margin-top: 1.25rem;
 }
 
 /* Motion Stage: Diagonal Violet Block + Animated Bus */
 .hero-stage {
   position: relative;
-  min-height: 320px;
+  width: 100%;
+  min-height: 440px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 0.75rem 2rem;
+  padding: 1.25rem 0.75rem 2.25rem;
 }
 .hero-diag {
   position: relative;
   width: 100%;
-  max-width: 490px;
+  max-width: 680px;
   background: var(--accent-violet);
   border: 3px solid var(--ink);
-  box-shadow: 8px 8px 0px var(--ink);
+  box-shadow: 10px 10px 0px var(--ink);
   transform: rotate(-2deg);
-  padding: 2rem 1.25rem 2.5rem;
+  padding: 3.5rem 2rem 4.25rem;
   overflow: hidden;
 }
 .hero-bus-track {
@@ -644,22 +651,22 @@ pre {
   position: relative;
   background: var(--accent-lime);
   border: 3px solid var(--ink);
-  box-shadow: 6px 6px 0px var(--ink);
-  border-radius: 12px 18px 8px 8px;
-  padding: 0.9rem 1rem 1.35rem;
+  box-shadow: 8px 8px 0px var(--ink);
+  border-radius: 14px 22px 10px 10px;
+  padding: 1.35rem 1.5rem 2.15rem;
   animation: busCruise 4.2s var(--ease-motion) infinite alternate;
 }
 .hero-bus-windows {
   display: grid;
-  grid-template-columns: repeat(4, 1fr) 1.35fr;
-  gap: 0.45rem;
-  margin-bottom: 0.75rem;
+  grid-template-columns: repeat(4, 1fr) 1.4fr;
+  gap: 0.6rem;
+  margin-bottom: 1.05rem;
 }
 .bus-win {
-  height: 46px;
+  height: 78px;
   background: var(--ink);
-  border: 2px solid var(--ink);
-  border-radius: 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 3px;
 }
 .bus-win.front {
   background: #ffffff;
@@ -669,31 +676,31 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.65rem;
 }
 .bus-brand {
   font-family: "Anton", system-ui, sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.85rem;
   letter-spacing: 0.04em;
 }
 .bus-range-chip {
   background: #ffffff;
   border: var(--border-ink);
-  box-shadow: 2px 2px 0px var(--ink);
-  padding: 0.25rem 0.55rem;
+  box-shadow: 3px 3px 0px var(--ink);
+  padding: 0.35rem 0.75rem;
   font-family: "Geist Mono", monospace;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 700;
 }
 .bus-wheel {
   position: absolute;
-  bottom: -22px;
-  width: 44px;
-  height: 44px;
+  bottom: -31px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   background: var(--ink);
-  border: 4px solid #ffffff;
-  box-shadow: 0 0 0 2px var(--ink);
+  border: 5px solid #ffffff;
+  box-shadow: 0 0 0 2.5px var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -701,17 +708,20 @@ pre {
 }
 .bus-wheel::after {
   content: "";
-  width: 14px;
-  height: 14px;
-  border: 2px dashed var(--accent-lime);
+  width: 20px;
+  height: 20px;
+  border: 3px dashed var(--accent-lime);
   border-radius: 50%;
 }
-.bus-wheel.rear { left: 16%; }
-.bus-wheel.front { right: 16%; }
+.bus-wheel.rear { left: 15%; }
+.bus-wheel.front { right: 15%; }
 
 .hazard-bar {
-  height: 22px;
-  margin-top: 1.75rem;
+  height: 28px;
+  margin-top: auto;
+  margin-bottom: -1.5rem;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   border-top: var(--border-ink);
   border-bottom: var(--border-ink);
   background: repeating-linear-gradient(
