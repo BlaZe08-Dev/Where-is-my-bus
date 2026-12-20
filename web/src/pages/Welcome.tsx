@@ -1,63 +1,60 @@
 import { Link, useOutletContext } from "react-router-dom";
 import { useAppAuth } from "../components/AuthGate";
 import type { Meta } from "../types";
+import "../landing.css";
 
 export default function Welcome() {
   const meta = useOutletContext<Meta | null>();
   const { isSignedIn } = useAppAuth();
 
   return (
-    <section className="hero-shell">
-      <div className="hero-top">
-        <div className="hero-top-left">
-          <div className="hero-pill">
+    <div className="fit-landing">
+      {/* Row 1: Crisp Hero + :5174 Blueprint Violet Bus Stage */}
+      <section className="fit-hero">
+        <div>
+          <div className="fit-eyebrow">
+            <span className="fit-pulse" aria-hidden="true" />
             {meta
               ? `${meta.city_name.toUpperCase()} · ${meta.n_routes} ROUTES TRACKED`
               : "HONEST. REALTIME. VERIFIED."}
           </div>
-          <h1 className="hero-title">YOUR BUS. YOUR TRUTH.</h1>
-        </div>
 
-        <div className="hero-top-right">
-          <p className="hero-sub">
+          <h1 className="fit-title">
+            YOUR BUS.
+            <br />
+            YOUR TRUTH.
+          </h1>
+
+          <p className="fit-sub">
             Tracking apps tell you when the bus will come. BusTruth scores every route and shows
             arrival times as an honest range.
           </p>
-
-          <div className="hero-cta-row">
-            {isSignedIn ? (
-              <Link to="/routes" className="btn-split lime">
-                <span className="btn-split-icon">↗</span>
-                <span className="btn-split-label">Route Scorecards</span>
-              </Link>
-            ) : (
-              <>
-                <Link to="/login?mode=signup" className="btn-split lime">
-                  <span className="btn-split-icon">↗</span>
-                  <span className="btn-split-label">Sign Up</span>
-                </Link>
-                <Link to="/login" className="btn-split">
-                  <span className="btn-split-icon dark">↗</span>
-                  <span className="btn-split-label">Sign In</span>
-                </Link>
-              </>
-            )}
-          </div>
         </div>
-      </div>
 
-      {/* Full-width Hero Bus Stage */}
-      <div className="hero-stage-full" aria-label="Animated BusTruth city bus">
-        <div className="hero-diag-full">
-          <div className="hero-bus-track-full">
-            <div className="hero-bus hero-bus-lg">
-              <div className="hero-bus-windows">
-                <div className="bus-win" />
-                <div className="bus-win" />
-                <div className="bus-win" />
-                <div className="bus-win" />
-                <div className="bus-win front" aria-hidden="true">
-                  <svg viewBox="0 0 64 56" className="bus-driver" fill="none">
+        <div className="fit-stage-box" aria-label="Animated BusTruth city bus">
+          <div className="fit-stage-meta">
+            <span className="fit-stage-badge">
+              <i />
+              LIVE AUDIT · 12 ROUTES
+            </span>
+            <span>DELHI · 28.52°N · 77.21°E</span>
+          </div>
+
+          <div className="fit-speed-lines" aria-hidden="true">
+            <div className="fit-speed-line l1" />
+            <div className="fit-speed-line l2" />
+            <div className="fit-speed-line l3" />
+          </div>
+
+          <div className="fit-bus-track">
+            <div className="fit-bus">
+              <div className="fit-bus-windows">
+                <div className="fit-win" />
+                <div className="fit-win" />
+                <div className="fit-win" />
+                <div className="fit-win" />
+                <div className="fit-win front" aria-hidden="true">
+                  <svg viewBox="0 0 64 56" fill="none">
                     <path
                       d="M12 56C12 43 20 35 30 35C40 35 46 43 46 56"
                       fill="#4e19f5"
@@ -75,19 +72,92 @@ export default function Welcome() {
                   </svg>
                 </div>
               </div>
-              <div className="hero-bus-livery">
-                <span className="bus-brand">BUSTRUTH · ROUTE 867</span>
-                <span className="bus-range-chip">ABOUT 6 MIN (4–9)</span>
+              <div className="fit-bus-livery">
+                <span className="fit-bus-brand">BUSTRUTH · ROUTE 867</span>
+                <span className="fit-bus-chip">ABOUT 6 MIN (4–9)</span>
               </div>
-              <div className="bus-wheel rear" />
-              <div className="bus-wheel front" />
+              <div className="fit-wheel rear" />
+              <div className="fit-wheel front" />
             </div>
-            <div className="hero-bus-road" aria-hidden="true" />
+            <div className="fit-road-line" aria-hidden="true" />
           </div>
-        </div>
-      </div>
 
-      <div className="hazard-bar" aria-hidden="true" />
-    </section>
+          <span className="fit-corner bl" aria-hidden="true">+</span>
+          <span className="fit-corner br" aria-hidden="true">+</span>
+        </div>
+      </section>
+
+      {/* Row 2: Compact 4-Card Bento Strip (No Vertical Scrolling on Desktop) */}
+      <section className="fit-bento" aria-label="BusTruth highlights and benchmarks">
+        <article className="fit-tile dark">
+          <div className="fit-tile-tag">
+            <span className="dot" aria-hidden="true" />
+            VERIFIED BACK-TEST BENCHMARKS
+          </div>
+          <div className="fit-metrics">
+            <div>
+              <div className="fit-m-val">73.9%</div>
+              <div className="fit-m-lbl">COVERAGE</div>
+              <div className="fit-m-note">n = 9,651</div>
+            </div>
+            <div>
+              <div className="fit-m-val">55.3 s</div>
+              <div className="fit-m-lbl">BUSTRUTH MAE</div>
+              <div className="fit-m-note">vs 113.7 s naive</div>
+            </div>
+            <div>
+              <div className="fit-m-val">1.40M</div>
+              <div className="fit-m-lbl">PINGS</div>
+              <div className="fit-m-note">7-day log</div>
+            </div>
+          </div>
+        </article>
+
+        <article className="fit-tile lime">
+          <div className="fit-tile-tag">ETA RANGES</div>
+          <h3>About 6 min (4–9)</h3>
+          <p>Real p10–p90 arrival window from historical segments, never a fake single minute.</p>
+        </article>
+
+        <article className="fit-tile">
+          <div className="fit-tile-tag">RELIABILITY</div>
+          <h3>0–100 Route Scores</h3>
+          <p>Graded on extra wait, bunching, ghost windows, and ping gaps—with sample size.</p>
+        </article>
+
+        <article className="fit-tile violet">
+          <div className="fit-tile-tag">FEED INTEGRITY</div>
+          <h3>Catch Silent Feeds</h3>
+          <p>Flags duplicate snapshots, stale pings, and dead trackers before you miss the bus.</p>
+        </article>
+      </section>
+
+      {/* Row 3: Screenshot 1 Lime Closing CTA Band */}
+      <section className="fit-cta">
+        <div>
+          <h2>READY TO CHECK YOUR ROUTE?</h2>
+          <p>Sign up to unlock all live auditing tools and stop ETAs.</p>
+        </div>
+        <div className="fit-cta-btns">
+          {isSignedIn ? (
+            <Link to="/routes" className="btn-split">
+              <span className="btn-split-icon">↗</span>
+              <span className="btn-split-label">Open Dashboard</span>
+            </Link>
+          ) : (
+            <>
+              <Link to="/login?mode=signup" className="btn-split">
+                <span className="btn-split-icon">↗</span>
+                <span className="btn-split-label">Sign Up</span>
+              </Link>
+              <Link to="/login" className="btn-split">
+                <span className="btn-split-icon dark">↗</span>
+                <span className="btn-split-label">Sign In</span>
+              </Link>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
