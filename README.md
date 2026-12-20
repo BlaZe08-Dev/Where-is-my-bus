@@ -26,12 +26,14 @@
 
 | | |
 | --- | --- |
-| Video (3 minutes) | [Watch on Google Drive](https://drive.google.com/file/d/1vICis-RNTC2mZBFKp3G2FhD8XAzrBDNq/view?usp=drivesdk) |
+| Video (1 minute) | [Watch on Google Drive](https://drive.google.com/file/d/155Y_Lql-ieCzxuY4DC48oJyVAlIQ8J5r/view) |
 | Live app | [bustruth.onrender.com](https://bustruth.onrender.com) |
 | Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) |
 | Problem statement | PS-06 · Open Innovation ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
 
 > The live app runs on Render's free tier: if nobody has opened it for a while, the first load takes about a minute to wake up.
+
+Sign up with any email to open the app; everything past the Welcome page needs an account.
 
 | Try this | Where |
 |---|---|

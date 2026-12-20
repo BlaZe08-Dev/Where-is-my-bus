@@ -42,9 +42,9 @@ export default function Welcome() {
             </div>
             <div className="fit-metrics">
               <div className="fit-metric-cell">
-                <div className="fit-m-val">73.9%</div>
+                <div className="fit-m-val">73.7%</div>
                 <div className="fit-m-lbl">COVERAGE</div>
-                <div className="fit-m-note">n = 9,651</div>
+                <div className="fit-m-note">n = 9,667</div>
               </div>
               <div className="fit-metric-cell">
                 <div className="fit-m-val">55.3 s</div>
