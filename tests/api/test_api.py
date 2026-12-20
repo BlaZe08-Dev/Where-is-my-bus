@@ -128,3 +128,27 @@ def test_nearby(client):
     far = _get(c, "/api/stops/nearby?lat=0&lon=0", schemas.NearbyStops)
     assert far == {"center": {"lat": 0.0, "lon": 0.0}, "stops": []}
     _get(c, f"/api/stops/nearby?lat={lat}&lon={lon}&radius_m=5000", status=422)
+
+
+def test_route_detail_nan_trip_id(client, monkeypatch):
+    import pandas as pd
+
+    from api import queries
+
+    c, _ = client
+    route_id = _get(c, "/api/routes")["routes"][1]["route_id"]
+    now = queries._now()
+    monkeypatch.setattr(
+        queries,
+        "_live_pings",
+        lambda _conn, _routes, _now: pd.DataFrame([{
+            "vehicle_id": "V_NULL_TRIP",
+            "route_id": route_id,
+            "trip_id": float("nan"),
+            "lat": 28.6139,
+            "lon": 77.209,
+            "ping_ts": now - 10,
+        }]),
+    )
+    res = _get(c, f"/api/routes/{route_id}", schemas.RouteDetail)
+    assert res["vehicles"][0]["trip_key"] == f"{route_id}:V_NULL_TRIP"

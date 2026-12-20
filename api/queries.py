@@ -136,7 +136,8 @@ def route_detail(conn, route_id: str) -> dict | None:
             "SELECT headway_s / 120 AS b, count(*) AS n FROM headways WHERE route_id = %s GROUP BY 1",
             (route_id,)).fetchall()}
     live = _live_pings(conn, [route_id], now)
-    vehicles = [{"vehicle_id": v.vehicle_id, "trip_key": v.trip_id or f"{route_id}:{v.vehicle_id}",
+    vehicles = [{"vehicle_id": v.vehicle_id,
+                 "trip_key": v.trip_id if isinstance(v.trip_id, str) and v.trip_id else f"{route_id}:{v.vehicle_id}",
                  "lat": v.lat, "lon": v.lon, "last_ping": ist_iso(v.ping_ts), "last_ping_age_s": int(now - v.ping_ts)}
                 for v in live.itertuples()]
     sched = score["sched_headway_s"]
