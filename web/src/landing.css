@@ -1,0 +1,434 @@
+/* Final single-screen Welcome landing page */
+body:has(.fit-landing) {
+  background-color: #f5f5ed;
+  background-image: radial-gradient(rgba(13, 13, 13, 0.14) 1.15px, transparent 1.15px);
+  background-size: 22px 22px;
+}
+
+.app-shell:has(.fit-landing) > main {
+  max-width: 1520px;
+  padding: 1.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.fit-landing {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: calc(100vh - 110px);
+}
+
+/* Row 1: Left (Hero Copy + Black Telemetry Box) | Right (Tilted Violet Bus Stage) */
+.fit-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 2.75rem;
+  align-items: center;
+  flex: 1;
+}
+
+.fit-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fit-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.45rem;
+  background: var(--ink);
+  color: var(--accent-lime);
+  border: var(--border-ink);
+  box-shadow: 3px 3px 0px var(--accent-lime);
+  padding: 0.25rem 0.65rem;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.fit-pulse {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-lime);
+  border-radius: 50%;
+}
+
+.fit-title {
+  font-family: "Anton", system-ui, sans-serif;
+  font-size: clamp(3.4rem, 6vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.fit-title-highlight {
+  display: inline-block;
+  background: var(--accent-lime);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0px var(--ink);
+  padding: 0.04em 0.18em 0.02em;
+  margin-top: 0.12em;
+}
+
+.fit-sub-rule {
+  border-left: 4px solid var(--accent-violet);
+  padding-left: 1rem;
+  max-width: 480px;
+}
+
+.fit-sub {
+  font-size: 1.06rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Black Telemetry Box docked cleanly in the Left Hero Column */
+.fit-ledger {
+  background: var(--ink);
+  color: #f5f5ed;
+  border: var(--border-ink);
+  box-shadow: 6px 6px 0px var(--accent-lime);
+  border-radius: 2px;
+  padding: 1.15rem 1.35rem;
+  max-width: 540px;
+}
+
+.fit-ledger-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.fit-tile-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-lime);
+}
+
+.fit-tile-tag .dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-lime);
+  box-shadow: 0 0 8px var(--accent-lime);
+}
+
+.fit-ledger-sub {
+  font-family: "Geist Mono", monospace;
+  font-size: 0.62rem;
+  color: rgba(245, 245, 237, 0.55);
+  letter-spacing: 0.08em;
+}
+
+.fit-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+}
+
+.fit-metric-cell {
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  padding-right: 0.65rem;
+}
+
+.fit-metric-cell:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.fit-m-val {
+  font-family: "Anton", system-ui, sans-serif;
+  font-size: clamp(1.9rem, 2.8vw, 2.5rem);
+  line-height: 1;
+  color: var(--accent-lime);
+}
+
+.fit-m-lbl {
+  font-family: "Geist Mono", monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-top: 0.3rem;
+}
+
+.fit-m-note {
+  font-family: "Geist Mono", monospace;
+  font-size: 0.6rem;
+  color: rgba(245, 245, 237, 0.6);
+  margin-top: 0.12rem;
+}
+
+/* Larger Blueprint Violet Bus Stage */
+.fit-stage-box {
+  position: relative;
+  background-color: var(--accent-violet);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 36px 36px;
+  border: 3px solid var(--ink);
+  box-shadow: 10px 10px 0px var(--ink);
+  padding: 1.5rem 1.75rem 2.75rem;
+  overflow: hidden;
+  transform: rotate(-1.2deg);
+}
+
+.fit-stage-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 3rem;
+}
+
+.fit-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--ink);
+  color: var(--accent-lime);
+  padding: 0.25rem 0.6rem;
+}
+
+.fit-stage-badge i {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-lime);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.fit-speed-lines {
+  position: absolute;
+  inset: 36% 0 auto 0;
+  height: 120px;
+  pointer-events: none;
+}
+
+.fit-speed-line {
+  position: absolute;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.45);
+  animation: fitSpeedZip 1.2s linear infinite;
+}
+
+.fit-speed-line.l1 { top: 12px; width: 140px; animation-duration: 0.95s; }
+.fit-speed-line.l2 { top: 52px; width: 200px; animation-duration: 1.25s; animation-delay: 0.3s; }
+.fit-speed-line.l3 { top: 92px; width: 110px; animation-duration: 0.8s; animation-delay: 0.6s; }
+
+.fit-bus-track {
+  position: relative;
+  transform: rotate(1.2deg);
+}
+
+.fit-bus {
+  position: relative;
+  z-index: 2;
+  width: min(560px, 88%);
+  margin: 0 auto;
+  background: var(--accent-lime);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0px var(--ink);
+  border-radius: 14px 22px 10px 10px;
+  padding: 1.25rem 1.4rem 1.95rem;
+  animation: fitBusDrive 4.6s linear infinite;
+}
+
+.fit-bus-windows {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 1.4fr;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+
+.fit-win {
+  height: 70px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+}
+
+.fit-win.front {
+  background: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.fit-win.front svg {
+  width: 90%;
+  height: 92%;
+  display: block;
+}
+
+.fit-bus-livery {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fit-bus-brand {
+  font-family: "Anton", system-ui, sans-serif;
+  font-size: 1.7rem;
+  letter-spacing: 0.04em;
+}
+
+.fit-bus-chip {
+  background: #ffffff;
+  border: var(--border-ink);
+  box-shadow: 2px 2px 0px var(--ink);
+  padding: 0.28rem 0.6rem;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.fit-wheel {
+  position: absolute;
+  bottom: -28px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 4px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fitWheelSpin 0.9s linear infinite;
+}
+
+.fit-wheel::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2.5px dashed var(--accent-lime);
+  border-radius: 50%;
+}
+
+.fit-wheel.rear { left: 15%; }
+.fit-wheel.front { right: 15%; }
+
+.fit-road-line {
+  height: 4px;
+  margin: 30px -2rem 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.85) 0px,
+    rgba(255, 255, 255, 0.85) 36px,
+    transparent 36px,
+    transparent 64px
+  );
+  animation: fitRoadScroll 0.75s linear infinite;
+}
+
+.fit-corner {
+  position: absolute;
+  font-family: "Geist Mono", monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1;
+}
+.fit-corner.bl { bottom: 10px; left: 12px; }
+.fit-corner.br { bottom: 10px; right: 12px; }
+
+/* Bottom Lime CTA Band */
+.fit-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--accent-lime);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0px var(--ink);
+  padding: 1.25rem 1.85rem;
+}
+
+.fit-cta h2 {
+  font-family: "Anton", system-ui, sans-serif;
+  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+  margin: 0;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.fit-cta p {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+}
+
+.fit-cta-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@keyframes fitBusDrive {
+  0% { transform: translateX(-115%) translateY(0px); }
+  25% { transform: translateX(-45%) translateY(-2px); }
+  50% { transform: translateX(0%) translateY(0px); }
+  75% { transform: translateX(48%) translateY(-2px); }
+  100% { transform: translateX(115%) translateY(0px); }
+}
+@keyframes fitWheelSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes fitRoadScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-64px); }
+}
+@keyframes fitSpeedZip {
+  from { transform: translateX(1100px); opacity: 0; }
+  20% { opacity: 0.7; }
+  80% { opacity: 0.7; }
+  to { transform: translateX(-220px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fit-bus, .fit-wheel, .fit-road-line, .fit-speed-line {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .fit-landing { min-height: auto; }
+  .fit-hero { grid-template-columns: 1fr; }
+  .fit-ledger { max-width: 100%; }
+}
+
+@media (max-width: 639px) {
+  .app-shell:has(.fit-landing) > main { padding: 0.85rem 1rem; }
+  .fit-metrics { grid-template-columns: 1fr; }
+  .fit-metric-cell { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); padding: 0 0 0.65rem; }
+  .fit-metric-cell:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fit-win { height: 42px; }
+  .fit-bus-brand { font-size: 1.15rem; }
+  .fit-wheel { width: 40px; height: 40px; bottom: -20px; }
+  .fit-cta { padding: 1.1rem 1.2rem; }
+}

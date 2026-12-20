@@ -1,78 +1,147 @@
-import { useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import { ApiError, saveCommute } from "../api";
+import { Link, useOutletContext } from "react-router-dom";
+import { useAppAuth } from "../components/AuthGate";
 import type { Meta } from "../types";
+import "../landing.css";
 
 export default function Welcome() {
   const meta = useOutletContext<Meta | null>();
-  const navigate = useNavigate();
-  const [commute, setCommute] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  const start = async () => {
-    const trimmed = commute.trim();
-    if (!trimmed) {
-      navigate("/stops");
-      return;
-    }
-    setBusy(true);
-    setErr(null);
-    try {
-      await saveCommute(trimmed);
-      navigate("/stops");
-    } catch (e) {
-      const apiErr = e as ApiError;
-      if (apiErr.status === 503) {
-        // Geniffy optional: still let rider enter the live map
-        navigate("/stops");
-      } else {
-        setErr(apiErr.message);
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { isSignedIn } = useAppAuth();
 
   return (
-    <section className="welcome-hero">
-      <div className="welcome-badge">
-        <span className="logo-dot" />
-        {meta ? `${meta.city_name} · ${meta.n_routes} routes tracked` : "GTFS-RT Reliability Auditor"}
-      </div>
-      <h1>Know When to Trust Your Bus</h1>
-      <p className="muted">
-        Tracking apps tell you when the bus will come. BusTruth scores every route and shows arrival times as an honest range.
-      </p>
+    <div className="fit-landing">
+      {/* Row 1: Left (Hero Copy + Black Telemetry Box) | Right (Tilted Violet Bus Stage) */}
+      <section className="fit-hero">
+        <div className="fit-left">
+          <div className="fit-eyebrow">
+            <span className="fit-pulse" aria-hidden="true" />
+            {meta
+              ? `${meta.city_name.toUpperCase()} · ${meta.n_routes} ROUTES TRACKED`
+              : "HONEST. REALTIME. VERIFIED."}
+          </div>
 
-      <div className="card" style={{ textAlign: "left", marginTop: "1.25rem" }}>
-        <label htmlFor="welcome-commute" className="small" style={{ color: "var(--accent-lime)", fontWeight: 700 }}>
-          QUICK COMMUTE SETUP (OPTIONAL)
-        </label>
-        <textarea
-          id="welcome-commute"
-          className="search"
-          rows={2}
-          maxLength={300}
-          value={commute}
-          onChange={(e) => setCommute(e.target.value)}
-          placeholder="e.g. 867 from Saket Police Station around 8:10 on weekdays"
-        />
-        <p className="muted small" style={{ margin: "0.25rem 0 0" }}>
-          Saved anonymously to your browser rider ID—no account needed.
-        </p>
-      </div>
+          <h1 className="fit-title">
+            YOUR BUS.
+            <br />
+            <span className="fit-title-highlight">YOUR TRUTH.</span>
+          </h1>
 
-      {err && <p className="error-box" role="alert">{err}</p>}
+          <div className="fit-sub-rule">
+            <p className="fit-sub">
+              Tracking apps tell you when the bus will come. BusTruth scores every route and shows
+              arrival times as an honest range.
+            </p>
+          </div>
 
-      <button className="btn-lime" style={{ width: "100%", padding: "0.85rem", fontSize: "1rem", marginTop: "0.5rem" }}
-        onClick={start} disabled={busy}>
-        {busy ? "Saving commute…" : "Get Started"}
-      </button>
+          <article className="fit-ledger" aria-label="Verified back-test benchmarks">
+            <div className="fit-ledger-head">
+              <span className="fit-tile-tag">
+                <span className="dot" aria-hidden="true" />
+                VERIFIED BACK-TEST BENCHMARKS
+              </span>
+              <span className="fit-ledger-sub">HOLD-OUT SET</span>
+            </div>
+            <div className="fit-metrics">
+              <div className="fit-metric-cell">
+                <div className="fit-m-val">73.9%</div>
+                <div className="fit-m-lbl">COVERAGE</div>
+                <div className="fit-m-note">n = 9,651</div>
+              </div>
+              <div className="fit-metric-cell">
+                <div className="fit-m-val">55.3 s</div>
+                <div className="fit-m-lbl">BUSTRUTH MAE</div>
+                <div className="fit-m-note">vs 113.7 s naive</div>
+              </div>
+              <div className="fit-metric-cell">
+                <div className="fit-m-val">1.40M</div>
+                <div className="fit-m-lbl">PINGS</div>
+                <div className="fit-m-note">7-day log</div>
+              </div>
+            </div>
+          </article>
+        </div>
 
-      <p className="small" style={{ marginTop: "1rem" }}>
-        <Link to="/">Explore Route Scorecards</Link> · <Link to="/assistant">Open AI Assistant</Link>
-      </p>
-    </section>
+        <div className="fit-stage-box" aria-label="Animated BusTruth city bus">
+          <div className="fit-stage-meta">
+            <span className="fit-stage-badge">
+              <i />
+              LIVE AUDIT · 12 ROUTES
+            </span>
+            <span>DELHI · 28.52°N · 77.21°E</span>
+          </div>
+
+          <div className="fit-speed-lines" aria-hidden="true">
+            <div className="fit-speed-line l1" />
+            <div className="fit-speed-line l2" />
+            <div className="fit-speed-line l3" />
+          </div>
+
+          <div className="fit-bus-track">
+            <div className="fit-bus">
+              <div className="fit-bus-windows">
+                <div className="fit-win" />
+                <div className="fit-win" />
+                <div className="fit-win" />
+                <div className="fit-win" />
+                <div className="fit-win front" aria-hidden="true">
+                  <svg viewBox="0 0 64 56" fill="none">
+                    <path
+                      d="M12 56C12 43 20 35 30 35C40 35 46 43 46 56"
+                      fill="#4e19f5"
+                      stroke="#0d0d0d"
+                      strokeWidth="3"
+                    />
+                    <circle cx="29" cy="23" r="9.5" fill="#0d0d0d" />
+                    <path
+                      d="M19 20C19 13.5 23.5 10 29.5 10C35.5 10 39 13.5 39 20Z"
+                      fill="#0d0d0d"
+                    />
+                    <path d="M35 19H44" stroke="#0d0d0d" strokeWidth="3.5" strokeLinecap="round" />
+                    <path d="M56 56L48 39" stroke="#0d0d0d" strokeWidth="3.5" strokeLinecap="round" />
+                    <path d="M43 43L53 35" stroke="#0d0d0d" strokeWidth="3.5" strokeLinecap="round" />
+                  </svg>
+                </div>
+              </div>
+              <div className="fit-bus-livery">
+                <span className="fit-bus-brand">BUSTRUTH · ROUTE 867</span>
+                <span className="fit-bus-chip">ABOUT 6 MIN (4–9)</span>
+              </div>
+              <div className="fit-wheel rear" />
+              <div className="fit-wheel front" />
+            </div>
+            <div className="fit-road-line" aria-hidden="true" />
+          </div>
+
+          <span className="fit-corner bl" aria-hidden="true">+</span>
+          <span className="fit-corner br" aria-hidden="true">+</span>
+        </div>
+      </section>
+
+      {/* Bottom Lime Closing CTA Band */}
+      <section className="fit-cta">
+        <div>
+          <h2>READY TO CHECK YOUR ROUTE?</h2>
+          <p>Sign up to unlock all live auditing tools and stop ETAs.</p>
+        </div>
+        <div className="fit-cta-btns">
+          {isSignedIn ? (
+            <Link to="/routes" className="btn-split">
+              <span className="btn-split-icon">↗</span>
+              <span className="btn-split-label">Open Dashboard</span>
+            </Link>
+          ) : (
+            <>
+              <Link to="/login?mode=signup" className="btn-split">
+                <span className="btn-split-icon">↗</span>
+                <span className="btn-split-label">Sign Up</span>
+              </Link>
+              <Link to="/login" className="btn-split">
+                <span className="btn-split-icon dark">↗</span>
+                <span className="btn-split-label">Sign In</span>
+              </Link>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
