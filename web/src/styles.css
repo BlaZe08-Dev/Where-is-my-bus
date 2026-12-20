@@ -654,7 +654,8 @@ pre {
   box-shadow: 8px 8px 0px var(--ink);
   border-radius: 14px 22px 10px 10px;
   padding: 1.35rem 1.5rem 2.15rem;
-  animation: busCruise 4.2s var(--ease-motion) infinite alternate;
+  z-index: 2;
+  animation: busDrive 4.6s linear infinite;
 }
 .hero-bus-windows {
   display: grid;
@@ -755,10 +756,32 @@ pre {
   from { transform: translateX(0); }
   to { transform: translateX(34.18px); }
 }
-@keyframes busCruise {
-  0% { transform: translateX(-18px) translateY(0px); }
-  50% { transform: translateX(8px) translateY(-2px); }
-  100% { transform: translateX(18px) translateY(0px); }
+.hero-bus-road {
+  position: relative;
+  height: 4px;
+  margin-top: 28px;
+  margin-inline: -2.5rem;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.75) 0px,
+    rgba(255, 255, 255, 0.75) 36px,
+    transparent 36px,
+    transparent 64px
+  );
+  animation: roadScroll 0.8s linear infinite;
+}
+
+@keyframes busDrive {
+  0% { transform: translateX(-115%) translateY(0px); }
+  20% { transform: translateX(-60%) translateY(-2px); }
+  40% { transform: translateX(-12%) translateY(0px); }
+  60% { transform: translateX(18%) translateY(-2px); }
+  80% { transform: translateX(65%) translateY(0px); }
+  100% { transform: translateX(115%) translateY(0px); }
+}
+@keyframes roadScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-64px); }
 }
 @keyframes wheelSpin {
   from { transform: rotate(0deg); }
@@ -766,7 +789,7 @@ pre {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-bus, .bus-wheel, .hazard-bar::before { animation: none !important; }
+  .hero-bus, .bus-wheel, .hero-bus-road, .hazard-bar::before { animation: none !important; }
 }
 
 /* AI Assistant (preserved cleanly in Neobrutalist theme) */

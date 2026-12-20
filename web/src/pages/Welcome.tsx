@@ -87,6 +87,7 @@ export default function Welcome() {
                 <div className="bus-wheel rear" />
                 <div className="bus-wheel front" />
               </div>
+              <div className="hero-bus-road" aria-hidden="true" />
             </div>
           </div>
         </div>
