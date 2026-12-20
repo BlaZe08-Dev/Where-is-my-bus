@@ -15,13 +15,14 @@ const LINKS = [
 
 export default function Layout() {
   const [meta, setMeta] = useState<Meta | null>(null);
-  const [metaError, setMetaError] = useState<string | null>(null);
   useEffect(() => {
-    getMeta().then(setMeta, (e: Error) => setMetaError(e.message));
+    getMeta().then(setMeta, () => {
+      // Keep UI clean when API is offline during standalone frontend preview
+    });
   }, []);
 
   return (
-    <>
+    <div className="app-shell">
       <header className="topbar">
         <NavLink to="/" className="logo">
           BUSTRUTH
@@ -39,14 +40,9 @@ export default function Layout() {
         </Link>
       </header>
       <DataModeBanner meta={meta} />
-      {metaError && <div className="error-box">Could not reach the API: {metaError}</div>}
       <main>
         <Outlet context={meta} />
       </main>
-      <footer>
-        Data: {meta?.data_mode === "live" ? "Delhi OTD live feed" : "synthetic network, seed 42"} ·{" "}
-        <NavLink to="/methodology">Methodology</NavLink>
-      </footer>
-    </>
+    </div>
   );
 }
