@@ -7,7 +7,7 @@ body:has(.fit-landing) {
 
 .app-shell:has(.fit-landing) > main {
   max-width: 1520px;
-  padding: 1.5rem 2.5rem;
+  padding: 1.15rem 2.5rem 0;
   display: flex;
   flex-direction: column;
 }
@@ -17,8 +17,8 @@ body:has(.fit-landing) {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
-  min-height: calc(100vh - 110px);
+  gap: 1.15rem;
+  min-height: calc(100vh - 96px);
 }
 
 /* Row 1: Left (Hero Copy + Black Telemetry Box) | Right (Tilted Violet Bus Stage) */
@@ -388,6 +388,36 @@ body:has(.fit-landing) {
   gap: 0.75rem;
 }
 
+/* Moving Bottom Hazard Stripe Bar */
+.fit-hazard-bar {
+  position: relative;
+  height: 24px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  border-top: var(--border-ink);
+  border-bottom: var(--border-ink);
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.fit-hazard-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 -64px;
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--ink) 0px,
+    var(--ink) 14px,
+    var(--bg-canvas) 14px,
+    var(--bg-canvas) 28px
+  );
+  animation: fitHazardMove 1.2s linear infinite;
+}
+
+@keyframes fitHazardMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(34.18px); }
+}
 @keyframes fitBusDrive {
   0% { transform: translateX(-115%) translateY(0px); }
   25% { transform: translateX(-45%) translateY(-2px); }
@@ -411,7 +441,7 @@ body:has(.fit-landing) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fit-bus, .fit-wheel, .fit-road-line, .fit-speed-line {
+  .fit-bus, .fit-wheel, .fit-road-line, .fit-speed-line, .fit-hazard-bar::before {
     animation: none !important;
   }
 }

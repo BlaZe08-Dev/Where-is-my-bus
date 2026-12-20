@@ -142,6 +142,8 @@ export default function Welcome() {
           )}
         </div>
       </section>
+
+      <div className="fit-hazard-bar" aria-hidden="true" />
     </div>
   );
 }
