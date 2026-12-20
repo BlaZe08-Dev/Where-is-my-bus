@@ -46,13 +46,15 @@ export default function Welcome() {
           <h1 className="fit-title">
             YOUR BUS.
             <br />
-            YOUR TRUTH.
+            <span className="fit-title-highlight">YOUR TRUTH.</span>
           </h1>
 
-          <p className="fit-sub">
-            Tracking apps tell you when the bus will come. BusTruth scores every route and shows
-            arrival times as an honest range.
-          </p>
+          <div className="fit-sub-rule">
+            <p className="fit-sub">
+              Tracking apps tell you when the bus will come. BusTruth scores every route and shows
+              arrival times as an honest range.
+            </p>
+          </div>
         </div>
 
         <div className="fit-stage-box" aria-label="Animated BusTruth city bus">
