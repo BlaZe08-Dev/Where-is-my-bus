@@ -1,6 +1,23 @@
-import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { SignIn, SignUp, UserButton } from "@clerk/react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAppAuth } from "../components/AuthGate";
+
+const CLERK_APPEARANCE = {
+  variables: {
+    colorPrimary: "#4e19f5",
+    colorTextOnPrimaryBackground: "#ffffff",
+    colorBackground: "#ffffff",
+    colorText: "#0d0d0d",
+    colorTextSecondary: "#555750",
+    colorInputBackground: "#f5f5ed",
+    colorInputText: "#0d0d0d",
+    borderRadius: "2px",
+  },
+  elements: {
+    rootBox: { width: "100%" },
+    cardBox: { width: "100%", maxWidth: "100%", boxShadow: "none", border: "2px solid #0d0d0d" },
+  },
+};
 
 export default function Login() {
   const { usingClerk, isSignedIn, signInDemo } = useAppAuth();
@@ -96,57 +113,30 @@ export default function Login() {
               </p>
             </form>
           )
+        ) : isSignedIn ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.85rem", marginTop: "1.25rem" }}>
+            <UserButton />
+            <p style={{ margin: 0, fontWeight: 700 }}>You are signed in to BusTruth.</p>
+            <Link to="/routes" className="btn-split lime">
+              <span className="btn-split-icon">↗</span>
+              <span className="btn-split-label">Open Route Scorecards</span>
+            </Link>
+          </div>
         ) : (
-          <div style={{ marginTop: "1.25rem" }}>
-            <SignedOut>
-              <div style={{ display: "flex", justifyContent: "center" }}>
-                {isSignUp ? (
-                  <SignUp
-                    routing="hash"
-                    fallbackRedirectUrl="/routes"
-                    appearance={{
-                      variables: {
-                        colorPrimary: "#4e19f5",
-                        colorTextOnPrimaryBackground: "#ffffff",
-                        colorBackground: "#ffffff",
-                        colorText: "#0d0d0d",
-                        colorTextSecondary: "#555750",
-                        colorInputBackground: "#f5f5ed",
-                        colorInputText: "#0d0d0d",
-                        borderRadius: "2px",
-                      },
-                    }}
-                  />
-                ) : (
-                  <SignIn
-                    routing="hash"
-                    fallbackRedirectUrl="/routes"
-                    appearance={{
-                      variables: {
-                        colorPrimary: "#4e19f5",
-                        colorTextOnPrimaryBackground: "#ffffff",
-                        colorBackground: "#ffffff",
-                        colorText: "#0d0d0d",
-                        colorTextSecondary: "#555750",
-                        colorInputBackground: "#f5f5ed",
-                        colorInputText: "#0d0d0d",
-                        borderRadius: "2px",
-                      },
-                    }}
-                  />
-                )}
-              </div>
-            </SignedOut>
-            <SignedIn>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.85rem" }}>
-                <UserButton />
-                <p style={{ margin: 0, fontWeight: 700 }}>You are signed in to BusTruth.</p>
-                <Link to="/routes" className="btn-split lime">
-                  <span className="btn-split-icon">↗</span>
-                  <span className="btn-split-label">Open Route Scorecards</span>
-                </Link>
-              </div>
-            </SignedIn>
+          <div style={{ marginTop: "1.25rem", width: "100%" }}>
+            {isSignUp ? (
+              <SignUp
+                routing="hash"
+                fallbackRedirectUrl="/routes"
+                appearance={CLERK_APPEARANCE}
+              />
+            ) : (
+              <SignIn
+                routing="hash"
+                fallbackRedirectUrl="/routes"
+                appearance={CLERK_APPEARANCE}
+              />
+            )}
           </div>
         )}
       </div>
