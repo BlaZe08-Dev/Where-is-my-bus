@@ -65,7 +65,7 @@ export default function Layout() {
           )}
         </div>
       </header>
-      <DataModeBanner meta={meta} />
+      {isSignedIn && <DataModeBanner meta={meta} />}
       <main>
         <Outlet context={meta} />
       </main>
