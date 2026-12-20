@@ -3,13 +3,37 @@ import { useAppAuth } from "../components/AuthGate";
 import type { Meta } from "../types";
 import "../landing.css";
 
+const FEATURES = [
+  {
+    num: "01",
+    tag: "ETA RANGES",
+    tone: "lime",
+    title: "About 6 min (4–9)",
+    desc: "Real p10–p90 arrival window from historical segments, never a fake single minute.",
+  },
+  {
+    num: "02",
+    tag: "RELIABILITY",
+    tone: "ink",
+    title: "0–100 Route Scores",
+    desc: "Graded on extra wait, bunching, ghost windows, and ping gaps—with sample size.",
+  },
+  {
+    num: "03",
+    tag: "FEED INTEGRITY",
+    tone: "violet",
+    title: "Catch Silent Feeds",
+    desc: "Flags duplicate snapshots, stale pings, and dead trackers before you miss the bus.",
+  },
+] as const;
+
 export default function Welcome() {
   const meta = useOutletContext<Meta | null>();
   const { isSignedIn } = useAppAuth();
 
   return (
     <div className="fit-landing">
-      {/* Row 1: Crisp Hero + :5174 Blueprint Violet Bus Stage */}
+      {/* Row 1: Crisp Hero + Blueprint Violet Bus Stage */}
       <section className="fit-hero">
         <div>
           <div className="fit-eyebrow">
@@ -87,25 +111,29 @@ export default function Welcome() {
         </div>
       </section>
 
-      {/* Row 2: Compact 4-Card Bento Strip (No Vertical Scrolling on Desktop) */}
-      <section className="fit-bento" aria-label="BusTruth highlights and benchmarks">
-        <article className="fit-tile dark">
-          <div className="fit-tile-tag">
-            <span className="dot" aria-hidden="true" />
-            VERIFIED BACK-TEST BENCHMARKS
+      {/* Row 2: 2-Column Editorial Split (Dark Telemetry Board + White 3-Row Feature Index) */}
+      <section className="fit-split-board" aria-label="BusTruth benchmarks and capabilities">
+        <article className="fit-ledger">
+          <div className="fit-ledger-head">
+            <span className="fit-tile-tag">
+              <span className="dot" aria-hidden="true" />
+              VERIFIED BACK-TEST BENCHMARKS
+            </span>
+            <span className="fit-ledger-sub">HOLD-OUT SET</span>
           </div>
+
           <div className="fit-metrics">
-            <div>
+            <div className="fit-metric-cell">
               <div className="fit-m-val">73.9%</div>
               <div className="fit-m-lbl">COVERAGE</div>
               <div className="fit-m-note">n = 9,651</div>
             </div>
-            <div>
+            <div className="fit-metric-cell">
               <div className="fit-m-val">55.3 s</div>
               <div className="fit-m-lbl">BUSTRUTH MAE</div>
               <div className="fit-m-note">vs 113.7 s naive</div>
             </div>
-            <div>
+            <div className="fit-metric-cell">
               <div className="fit-m-val">1.40M</div>
               <div className="fit-m-lbl">PINGS</div>
               <div className="fit-m-note">7-day log</div>
@@ -113,26 +141,23 @@ export default function Welcome() {
           </div>
         </article>
 
-        <article className="fit-tile lime">
-          <div className="fit-tile-tag">ETA RANGES</div>
-          <h3>About 6 min (4–9)</h3>
-          <p>Real p10–p90 arrival window from historical segments, never a fake single minute.</p>
-        </article>
-
-        <article className="fit-tile">
-          <div className="fit-tile-tag">RELIABILITY</div>
-          <h3>0–100 Route Scores</h3>
-          <p>Graded on extra wait, bunching, ghost windows, and ping gaps—with sample size.</p>
-        </article>
-
-        <article className="fit-tile violet">
-          <div className="fit-tile-tag">FEED INTEGRITY</div>
-          <h3>Catch Silent Feeds</h3>
-          <p>Flags duplicate snapshots, stale pings, and dead trackers before you miss the bus.</p>
-        </article>
+        <div className="fit-index" role="list">
+          {FEATURES.map((f) => (
+            <article key={f.num} className="fit-index-row" role="listitem">
+              <div className="fit-index-left">
+                <span className="fit-index-num">{f.num}</span>
+                <span className={`fit-index-tag ${f.tone}`}>{f.tag}</span>
+              </div>
+              <div className="fit-index-body">
+                <h3>{f.title}</h3>
+                <p>{f.desc}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
-      {/* Row 3: Screenshot 1 Lime Closing CTA Band */}
+      {/* Row 3: Lime Closing CTA Band */}
       <section className="fit-cta">
         <div>
           <h2>READY TO CHECK YOUR ROUTE?</h2>
