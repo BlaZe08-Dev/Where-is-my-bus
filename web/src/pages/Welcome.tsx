@@ -1,8 +1,10 @@
 import { Link, useOutletContext } from "react-router-dom";
+import { useAppAuth } from "../components/AuthGate";
 import type { Meta } from "../types";
 
 export default function Welcome() {
   const meta = useOutletContext<Meta | null>();
+  const { isSignedIn } = useAppAuth();
 
   return (
     <section className="hero-shell">
@@ -26,15 +28,17 @@ export default function Welcome() {
           </p>
 
           <div className="hero-cta-row">
-            <Link to="/login" className="btn-split lime">
-              <span className="btn-split-icon">↗</span>
-              <span className="btn-split-label">Sign In</span>
-            </Link>
-
-            <Link to="/routes" className="btn-split">
-              <span className="btn-split-icon dark">↗</span>
-              <span className="btn-split-label">Route Scorecards</span>
-            </Link>
+            {isSignedIn ? (
+              <Link to="/routes" className="btn-split lime">
+                <span className="btn-split-icon">↗</span>
+                <span className="btn-split-label">Route Scorecards</span>
+              </Link>
+            ) : (
+              <Link to="/login" className="btn-split lime">
+                <span className="btn-split-icon">↗</span>
+                <span className="btn-split-label">Sign In</span>
+              </Link>
+            )}
           </div>
         </div>
 

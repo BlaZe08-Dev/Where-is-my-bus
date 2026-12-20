@@ -1,70 +1,110 @@
 import { SignIn, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Link } from "react-router-dom";
-
-const CLERK_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+import { Link, useNavigate } from "react-router-dom";
+import { useAppAuth } from "../components/AuthGate";
 
 export default function Login() {
-  return (
-    <section className="welcome-hero" style={{ maxWidth: 440 }}>
-      <div className="welcome-badge">
-        <span className="logo-dot" />
-        BusTruth · Rider Sign In
-      </div>
-      <h1>Sign in to BusTruth</h1>
-      <p className="muted small" style={{ marginBottom: "1.25rem" }}>
-        Sync your saved commute & reliability alerts across devices.
-      </p>
+  const { usingClerk, isSignedIn, signInDemo } = useAppAuth();
+  const navigate = useNavigate();
 
-      {!CLERK_KEY ? (
-        <div className="card" style={{ textAlign: "left" }}>
-          <p className="small" style={{ color: "var(--accent-lime)", fontWeight: 700, marginTop: 0 }}>
-            CLERK SETUP REQUIRED
-          </p>
-          <p className="muted small">
-            Add your Clerk publishable key to <code>.env</code> to enable authentication:
-          </p>
-          <pre>VITE_CLERK_PUBLISHABLE_KEY=pk_test_...</pre>
-          <p className="small" style={{ marginBottom: 0 }}>
-            <Link to="/stops">Continue to Live Map →</Link>
-          </p>
+  const handleDemoLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    signInDemo();
+    navigate("/routes");
+  };
+
+  return (
+    <section className="login-wrap">
+      <div className="card login-card">
+        <div className="login-head">
+          <div>
+            <Link to="/" className="login-back">← BACK TO WELCOME</Link>
+            <h1 className="login-title">
+              WELCOME
+              <br />
+              BACK!
+            </h1>
+            <p className="muted small" style={{ margin: 0 }}>
+              Sign in to access Route Scorecards, Live Stop ETAs, Feed Health, and Methodology.
+            </p>
+          </div>
+          <div className="login-avatar" aria-hidden="true">BT</div>
         </div>
-      ) : (
-        <>
-          <SignedOut>
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              <SignIn
-                routing="hash"
-                fallbackRedirectUrl="/stops"
-                appearance={{
-                  variables: {
-                    colorPrimary: "#ddf6a6",
-                    colorTextOnPrimaryBackground: "#141814",
-                    colorBackground: "#1c211c",
-                    colorText: "#f4f7f2",
-                    colorTextSecondary: "#9aa39b",
-                    colorInputBackground: "#262c26",
-                    colorInputText: "#f4f7f2",
-                    borderRadius: "16px",
-                  },
-                }}
-              />
-            </div>
-          </SignedOut>
-          <SignedIn>
-            <div className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.85rem" }}>
-              <UserButton />
-              <p style={{ margin: 0, fontWeight: 600 }}>You are signed in to BusTruth.</p>
-              <Link to="/stops" className="btn-lime" style={{ padding: "0.65rem 1.25rem", borderRadius: 999 }}>
-                Go to Live Map & ETA
+
+        {!usingClerk ? (
+          isSignedIn ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem", marginTop: "1.25rem" }}>
+              <p style={{ margin: 0, fontWeight: 700 }}>You are signed in to BusTruth.</p>
+              <Link to="/routes" className="btn-split lime" style={{ justifyContent: "center" }}>
+                <span className="btn-split-icon">↗</span>
+                <span className="btn-split-label">Open Route Scorecards</span>
               </Link>
             </div>
-          </SignedIn>
-        </>
-      )}
+          ) : (
+            <form onSubmit={handleDemoLogin} className="login-form">
+              <label className="login-label" htmlFor="login-email">
+                EMAIL OR PHONE
+              </label>
+              <input
+                id="login-email"
+                type="text"
+                className="search"
+                placeholder="commuter@delhi.in"
+              />
 
-      <p className="muted small" style={{ marginTop: "1rem" }}>
-        Secured by Clerk
-      </p>
+              <label className="login-label" htmlFor="login-pass">
+                PASSWORD
+              </label>
+              <input
+                id="login-pass"
+                type="password"
+                className="search"
+                placeholder="••••••••••••"
+              />
+
+              <button type="submit" className="btn-violet login-submit">
+                SIGN IN →
+              </button>
+
+              <p className="muted small" style={{ textAlign: "center", margin: "0.25rem 0 0" }}>
+                Local preview mode (set <code>VITE_CLERK_PUBLISHABLE_KEY</code> for Clerk auth).
+              </p>
+            </form>
+          )
+        ) : (
+          <div style={{ marginTop: "1.25rem" }}>
+            <SignedOut>
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <SignIn
+                  routing="hash"
+                  fallbackRedirectUrl="/routes"
+                  appearance={{
+                    variables: {
+                      colorPrimary: "#4e19f5",
+                      colorTextOnPrimaryBackground: "#ffffff",
+                      colorBackground: "#ffffff",
+                      colorText: "#0d0d0d",
+                      colorTextSecondary: "#555750",
+                      colorInputBackground: "#f5f5ed",
+                      colorInputText: "#0d0d0d",
+                      borderRadius: "2px",
+                    },
+                  }}
+                />
+              </div>
+            </SignedOut>
+            <SignedIn>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.85rem" }}>
+                <UserButton />
+                <p style={{ margin: 0, fontWeight: 700 }}>You are signed in to BusTruth.</p>
+                <Link to="/routes" className="btn-split lime">
+                  <span className="btn-split-icon">↗</span>
+                  <span className="btn-split-label">Open Route Scorecards</span>
+                </Link>
+              </div>
+            </SignedIn>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
