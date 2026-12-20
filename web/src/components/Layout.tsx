@@ -11,7 +11,6 @@ const LINKS = [
   ["/assistant", "Assistant"],
   ["/health", "Feed health"],
   ["/methodology", "Methodology"],
-  ["/login", "Sign in"],
 ] as const;
 
 export default function Layout() {
@@ -35,9 +34,9 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <Link to="/stops" className="btn-split">
+        <Link to="/login" className="btn-split">
           <span className="btn-split-icon">↗</span>
-          <span className="btn-split-label">Check Stop ETA</span>
+          <span className="btn-split-label">Sign In</span>
         </Link>
       </header>
       <DataModeBanner meta={meta} />
