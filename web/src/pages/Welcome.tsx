@@ -34,10 +34,16 @@ export default function Welcome() {
                 <span className="btn-split-label">Route Scorecards</span>
               </Link>
             ) : (
-              <Link to="/login" className="btn-split lime">
-                <span className="btn-split-icon">↗</span>
-                <span className="btn-split-label">Sign In</span>
-              </Link>
+              <>
+                <Link to="/login?mode=signup" className="btn-split lime">
+                  <span className="btn-split-icon">↗</span>
+                  <span className="btn-split-label">Sign Up</span>
+                </Link>
+                <Link to="/login" className="btn-split">
+                  <span className="btn-split-icon dark">↗</span>
+                  <span className="btn-split-label">Sign In</span>
+                </Link>
+              </>
             )}
           </div>
         </div>

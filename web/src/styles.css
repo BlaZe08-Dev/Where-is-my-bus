@@ -717,6 +717,7 @@ pre {
 .bus-wheel.front { right: 15%; }
 
 .hazard-bar {
+  position: relative;
   height: 28px;
   margin-top: auto;
   margin-bottom: -1.5rem;
@@ -724,15 +725,27 @@ pre {
   margin-left: calc(50% - 50vw);
   border-top: var(--border-ink);
   border-bottom: var(--border-ink);
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+.hazard-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 -64px 0 -64px;
   background: repeating-linear-gradient(
     -55deg,
-    var(--ink),
+    var(--ink) 0px,
     var(--ink) 14px,
     var(--bg-canvas) 14px,
     var(--bg-canvas) 28px
   );
+  animation: hazardMove 1.2s linear infinite;
 }
 
+@keyframes hazardMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(34.18px); }
+}
 @keyframes busCruise {
   0% { transform: translateX(-18px) translateY(0px); }
   50% { transform: translateX(8px) translateY(-2px); }
@@ -744,7 +757,7 @@ pre {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-bus, .bus-wheel { animation: none !important; }
+  .hero-bus, .bus-wheel, .hazard-bar::before { animation: none !important; }
 }
 
 /* AI Assistant (preserved cleanly in Neobrutalist theme) */

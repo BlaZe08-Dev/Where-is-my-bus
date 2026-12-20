@@ -1,10 +1,12 @@
-import { SignIn, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Link, useNavigate } from "react-router-dom";
+import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAppAuth } from "../components/AuthGate";
 
 export default function Login() {
   const { usingClerk, isSignedIn, signInDemo } = useAppAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const isSignUp = params.get("mode") === "signup";
 
   const handleDemoLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,12 +21,24 @@ export default function Login() {
           <div>
             <Link to="/" className="login-back">← BACK TO WELCOME</Link>
             <h1 className="login-title">
-              WELCOME
-              <br />
-              BACK!
+              {isSignUp ? (
+                <>
+                  JOIN
+                  <br />
+                  BUSTRUTH!
+                </>
+              ) : (
+                <>
+                  WELCOME
+                  <br />
+                  BACK!
+                </>
+              )}
             </h1>
             <p className="muted small" style={{ margin: 0 }}>
-              Sign in to access Route Scorecards, Live Stop ETAs, Feed Health, and Methodology.
+              {isSignUp
+                ? "Create your account to access Route Scorecards, Live Stop ETAs, and Feed Health."
+                : "Sign in to access Route Scorecards, Live Stop ETAs, Feed Health, and Methodology."}
             </p>
           </div>
           <div className="login-avatar" aria-hidden="true">BT</div>
@@ -62,8 +76,20 @@ export default function Login() {
               />
 
               <button type="submit" className="btn-violet login-submit">
-                SIGN IN →
+                {isSignUp ? "CREATE ACCOUNT →" : "SIGN IN →"}
               </button>
+
+              <p className="muted small" style={{ textAlign: "center", margin: "0.5rem 0 0" }}>
+                {isSignUp ? (
+                  <>
+                    Already have an account? <Link to="/login">Sign in</Link>
+                  </>
+                ) : (
+                  <>
+                    New here? <Link to="/login?mode=signup">Create account</Link>
+                  </>
+                )}
+              </p>
 
               <p className="muted small" style={{ textAlign: "center", margin: "0.25rem 0 0" }}>
                 Local preview mode (set <code>VITE_CLERK_PUBLISHABLE_KEY</code> for Clerk auth).
@@ -74,22 +100,41 @@ export default function Login() {
           <div style={{ marginTop: "1.25rem" }}>
             <SignedOut>
               <div style={{ display: "flex", justifyContent: "center" }}>
-                <SignIn
-                  routing="hash"
-                  fallbackRedirectUrl="/routes"
-                  appearance={{
-                    variables: {
-                      colorPrimary: "#4e19f5",
-                      colorTextOnPrimaryBackground: "#ffffff",
-                      colorBackground: "#ffffff",
-                      colorText: "#0d0d0d",
-                      colorTextSecondary: "#555750",
-                      colorInputBackground: "#f5f5ed",
-                      colorInputText: "#0d0d0d",
-                      borderRadius: "2px",
-                    },
-                  }}
-                />
+                {isSignUp ? (
+                  <SignUp
+                    routing="hash"
+                    fallbackRedirectUrl="/routes"
+                    appearance={{
+                      variables: {
+                        colorPrimary: "#4e19f5",
+                        colorTextOnPrimaryBackground: "#ffffff",
+                        colorBackground: "#ffffff",
+                        colorText: "#0d0d0d",
+                        colorTextSecondary: "#555750",
+                        colorInputBackground: "#f5f5ed",
+                        colorInputText: "#0d0d0d",
+                        borderRadius: "2px",
+                      },
+                    }}
+                  />
+                ) : (
+                  <SignIn
+                    routing="hash"
+                    fallbackRedirectUrl="/routes"
+                    appearance={{
+                      variables: {
+                        colorPrimary: "#4e19f5",
+                        colorTextOnPrimaryBackground: "#ffffff",
+                        colorBackground: "#ffffff",
+                        colorText: "#0d0d0d",
+                        colorTextSecondary: "#555750",
+                        colorInputBackground: "#f5f5ed",
+                        colorInputText: "#0d0d0d",
+                        borderRadius: "2px",
+                      },
+                    }}
+                  />
+                )}
               </div>
             </SignedOut>
             <SignedIn>
