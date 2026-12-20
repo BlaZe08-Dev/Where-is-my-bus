@@ -670,6 +670,15 @@ pre {
 }
 .bus-win.front {
   background: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+.bus-driver {
+  width: 90%;
+  height: 92%;
+  display: block;
 }
 .hero-bus-livery {
   display: flex;

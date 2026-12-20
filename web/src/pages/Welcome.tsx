@@ -57,7 +57,28 @@ export default function Welcome() {
                   <div className="bus-win" />
                   <div className="bus-win" />
                   <div className="bus-win" />
-                  <div className="bus-win front" />
+                  <div className="bus-win front" aria-hidden="true">
+                    <svg viewBox="0 0 64 56" className="bus-driver" fill="none">
+                      {/* Shoulders / torso */}
+                      <path
+                        d="M12 56C12 43 20 35 30 35C40 35 46 43 46 56"
+                        fill="#4e19f5"
+                        stroke="#0d0d0d"
+                        strokeWidth="3"
+                      />
+                      {/* Head */}
+                      <circle cx="29" cy="23" r="9.5" fill="#0d0d0d" />
+                      {/* Driver cap */}
+                      <path
+                        d="M19 20C19 13.5 23.5 10 29.5 10C35.5 10 39 13.5 39 20Z"
+                        fill="#0d0d0d"
+                      />
+                      <path d="M35 19H44" stroke="#0d0d0d" strokeWidth="3.5" strokeLinecap="round" />
+                      {/* Steering column & wheel */}
+                      <path d="M56 56L48 39" stroke="#0d0d0d" strokeWidth="3.5" strokeLinecap="round" />
+                      <path d="M43 43L53 35" stroke="#0d0d0d" strokeWidth="3.5" strokeLinecap="round" />
+                    </svg>
+                  </div>
                 </div>
                 <div className="hero-bus-livery">
                   <span className="bus-brand">BUSTRUTH · ROUTE 867</span>
