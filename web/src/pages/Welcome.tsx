@@ -89,12 +89,10 @@ export default function Welcome() {
           )}
 
           <div className="hero-cta-row">
-            <button type="button" className="btn-split lime" onClick={start} disabled={busy}>
+            <Link to="/login" className="btn-split lime">
               <span className="btn-split-icon">↗</span>
-              <span className="btn-split-label">
-                {busy ? "Saving commute…" : "Check Stop ETA"}
-              </span>
-            </button>
+              <span className="btn-split-label">Sign In</span>
+            </Link>
 
             <Link to="/routes" className="btn-split">
               <span className="btn-split-icon dark">↗</span>
