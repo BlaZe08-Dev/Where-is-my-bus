@@ -24,7 +24,6 @@ export default function Layout() {
     <>
       <header className="topbar">
         <NavLink to="/" className="logo">
-          <span className="logo-dot" />
           BUSTRUTH
         </NavLink>
         <nav>
